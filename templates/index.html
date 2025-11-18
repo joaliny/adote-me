@@ -1,10 +1,728 @@
-<!-- <!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+
 <head>
-    <title>Adote-me</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Inicial - Adote-me (Design Estático)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Estilos Mínimos para Visualização */
+        body { font-family: sans-serif; margin: 0; padding-top: 56px; } /* Ajuste o padding-top se você tiver um cabeçalho fixo */
+        .header-placeholder { background-color: #34495e; color: white; padding: 15px; text-align: center; position: fixed; top: 0; width: 100%; z-index: 1000; }
+        .hero { position: relative; overflow: hidden; height: 70vh; min-height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .carousel-hero { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .carousel-item { background: #ccc; height: 100%; background-size: cover; background-position: center; }
+        .carousel-item:nth-child(1) { background-color: #a8dadc; } /* Cor de fundo de exemplo */
+        .carousel-item:nth-child(2) { background-color: #457b9d; } /* Cor de fundo de exemplo */
+        .carousel-item:nth-child(3) { background-color: #1d3557; } /* Cor de fundo de exemplo */
+        .hero-content { position: relative; z-index: 10; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .hero-content h1 { font-size: 3rem; margin-bottom: 10px; }
+        .hero-content p { font-size: 1.2rem; margin-bottom: 30px; }
+        .btn-hero { background-color: #e63946; color: white; padding: 10px 25px; border-radius: 5px; text-decoration: none; font-weight: bold; transition: background-color 0.3s; }
+        .btn-hero:hover { background-color: #d62c37; color: white; }
+
+        /* Grade de Botões */
+        .grade-botoes-section { padding: 30px 20px; text-align: center; background-color: #f1faee; }
+        .grade-botoes { display: flex; justify-content: center; gap: 20px; max-width: 900px; margin: 0 auto; flex-wrap: wrap; }
+        .botao { padding: 15px 30px; border: none; border-radius: 8px; text-decoration: none; color: white; font-weight: bold; cursor: pointer; transition: opacity 0.3s, transform 0.2s; font-size: 1rem; }
+        .botao:hover { opacity: 0.9; transform: translateY(-2px); }
+        .azul-escuro { background-color: #1d3557; }
+        .laranja { background-color: #f4a261; }
+        /* .marrom { background-color: #a87932; } */ /* Removido o marrom, mantido o Laranja */
+
+        /* Features Section */
+        .features, .pets { padding: 60px 20px; text-align: center; }
+        .features { background-color: white; }
+        .section-title h2 { font-size: 2rem; color: #1d3557; margin-bottom: 5px; }
+        .section-title p { color: #6c757d; margin-bottom: 30px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .feature-card { padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); background-color: #f8f9fa; }
+        .feature-icon { font-size: 2.5rem; margin-bottom: 15px; }
+        .feature-card h3 { color: #457b9d; margin-bottom: 10px; }
+        .feature-card p { font-size: 0.95rem; color: #6c757d; }
+
+        /* Pets Section */
+        .pets { background-color: #f1faee; }
+        .pets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .pet-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: left; }
+        .pet-image { height: 200px; overflow: hidden; position: relative; }
+        .pet-image img { width: 100%; height: 100%; object-fit: cover; }
+        .pet-image div { display: flex; align-items: center; justify-content: center; height: 100%; background-color: #ccc; color: #666; }
+        .pet-info { padding: 15px; }
+        .pet-info h3 { font-size: 1.5rem; margin-bottom: 5px; color: #1d3557; }
+        .pet-meta { margin-bottom: 10px; }
+        .pet-tag { display: inline-block; background-color: #a8dadc; color: #1d3557; padding: 3px 8px; border-radius: 5px; font-size: 0.8rem; margin-right: 5px; }
+        .pet-actions { margin-top: 15px; }
+        .btn-pet { background-color: #e63946; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 0.9rem; transition: background-color 0.3s; }
+        .btn-pet:hover { background-color: #d62c37; color: white; }
+        .btn-favorito { position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.8); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #e63946; cursor: pointer; transition: transform 0.3s, background 0.3s; }
+        .btn-favorito:hover { background: white; transform: scale(1.1); }
+        .btn-favorito i.bi-heart-fill { color: #e63946; } /* Ícone preenchido */
+        .btn-favorito.ativo { background-color: white; }
+        .btn-favorito.ativo i { color: #e63946; fill: #e63946; }
+
+
+        /* Pets Perdidos Carrossel (Ajustes de Layout) */
+        .pets-perdidos-carrossel { background: #f8f9fa; padding: 50px 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .btn-divulgar { font-size: 2.2rem; color: #2c3e50; font-weight: 650; }
+        .btn-divulgar-custom { background-color: #1d3557; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-size: 0.9rem; transition: background-color 0.3s; }
+        .carrossel-container { position: relative; overflow: hidden; padding: 20px 0; }
+        .carrossel-wrapper { overflow: hidden; }
+        .carrossel-track { display: flex; transition: transform 0.5s ease-in-out; }
+        .carrossel-item { min-width: 33.333%; padding: 0 10px; box-sizing: border-box; }
+        @media (max-width: 1024px) { .carrossel-item { min-width: 50%; } }
+        @media (max-width: 768px) { .carrossel-item { min-width: 100%; } }
+        .pet-card-mini { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .pet-image-mini { height: 150px; overflow: hidden; position: relative; }
+        .pet-image-mini img { width: 100%; height: 100%; object-fit: cover; }
+        .pet-status-mini { position: absolute; top: 10px; left: 10px; background: #e63946; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .pet-info-mini { padding: 10px; text-align: left; }
+        .pet-info-mini h5 { font-size: 1.1rem; margin-bottom: 5px; color: #1d3557; }
+        .pet-meta .especie, .pet-meta .raca { display: inline-block; background-color: #a8dadc; color: #1d3557; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 5px; }
+        .pet-info-mini .local { font-size: 0.9rem; color: #6c757d; margin-top: 5px; margin-bottom: 10px; }
+        .pet-actions-mini { display: flex; gap: 10px; }
+        .btn-whatsapp-mini, .btn-info-mini { flex: 1; padding: 8px; border-radius: 5px; text-align: center; text-decoration: none; font-size: 0.9rem; }
+        .btn-whatsapp-mini { background-color: #25d366; color: white; }
+        .btn-info-mini { background-color: #457b9d; color: white; }
+        .carrossel-indicators { display: flex; justify-content: center; margin-top: 20px; }
+        .carrossel-indicator { background-color: #ccc; border: none; width: 10px; height: 10px; border-radius: 50%; margin: 0 5px; cursor: pointer; transition: background-color 0.3s; }
+        .carrossel-indicator.active { background-color: #457b9d; }
+
+
+        /* Modal Dicas IA */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 10px; position: relative; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close:hover, .close:focus { color: black; text-decoration: none; cursor: pointer; }
+        .chat-container { border: 1px solid #ccc; border-radius: 8px; overflow: hidden; }
+        .chat-messages { height: 300px; overflow-y: auto; padding: 15px; background-color: #e9ecef; }
+        .message { margin-bottom: 10px; padding: 10px; border-radius: 6px; }
+        .ia-message { background-color: #d4edda; border-left: 5px solid #28a745; text-align: left; }
+        .user-message { background-color: #cce5ff; border-left: 5px solid #007bff; text-align: right; }
+        .chat-input { display: flex; padding: 10px; border-top: 1px solid #ccc; background-color: white; }
+        .chat-input input { flex-grow: 1; padding: 8px; border: 1px solid #ced4da; border-radius: 5px 0 0 5px; outline: none; }
+        .chat-input button { background-color: #007bff; color: white; border: none; padding: 8px 15px; border-radius: 0 5px 5px 0; cursor: pointer; transition: background-color 0.3s; }
+        .chat-input button:hover { background-color: #0056b3; }
+        .exemplos-perguntas { padding: 10px; border-top: 1px solid #eee; text-align: center; background-color: white; }
+        .exemplo-btn { background-color: #f8f9fa; border: 1px solid #ced4da; padding: 5px 10px; margin: 5px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; transition: background-color 0.2s; }
+        .exemplo-btn:hover { background-color: #e2e6ea; }
+
+        /* Estilos de Alerta (Obrigatório para o JS) */
+        @keyframes slideIn { from {transform: translateX(100%); opacity: 0; } to {transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from {transform: translateX(0); opacity: 1; } to {transform: translateX(100%); opacity: 0; } }
+        .custom-alert {
+            position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; z-index: 10000; font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideIn 0.3s ease;
+        }
+        .alert-success { background: #28a745; }
+        .alert-error { background: #dc3545; }
+
+    </style>
 </head>
+
 <body>
-    <h1>Bem-vindo ao Adote-me!</h1>
-    <p>Em breve você poderá cadastrar pets aqui 🐶🐱</p>
+    <div class="header-placeholder">
+        <p style="margin: 0;">[Simulação de Cabeçalho/Navbar]</p>
+    </div>
+
+    <section class="hero">
+        <div id="carouselHero" class="carousel slide carousel-hero" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active"></div>
+                <div class="carousel-item"></div>
+                <div class="carousel-item"></div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselHero" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselHero" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Próximo</span>
+            </button>
+        </div>
+
+        <div class="hero-content">
+            <h1>Olá, bem vindo(a)!</h1>
+            <p>Encontre seu novo melhor amigo e mude uma vida para sempre. Adote um pet e ganhe amor incondicional.</p>
+            <a href="/adotar" class="btn-hero">Ver Pets para Adoção</a>
+        </div>
+    </section>
+
+    <section class="grade-botoes-section">
+        <div class="grade-botoes">
+
+            <a href="/pets-perdidos" class="botao azul-escuro">VER PETS PERDIDOS</a>
+            
+            <button class="botao laranja" onclick="abrirModalDicas()">GERAR DICAS DE CUIDADO COM IA</button>
+            </div>
+    </section>
+
+    <section class="features">
+        <div class="section-title">
+            <h2>Como Funciona</h2>
+            <p>Encontrar um novo amigo nunca foi tão fácil e seguro</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Encontre</h3>
+                <p>Busque por pets disponíveis para adoção na sua região com nossos filtros inteligentes.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💌</div>
+                <h3>Conheça</h3>
+                <p>Entre em contato com o responsável pelo pet e marque um encontro para conhecê-lo.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏠</div>
+                <h3>Adote</h3>
+                <p>Complete o processo de adoção responsável e leve seu novo amigo para casa.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤝</div>
+                <h3>Acompanhe</h3>
+                <p>Receba suporte pós-adoção e compartilhe a felicidade do seu novo companheiro.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="pets">
+        <div class="section-title">
+            <h2>Pets Disponíveis</h2>
+            <p>Conheça alguns dos nossos amigos que estão esperando por um lar</p>
+            <div style="margin-top: 15px;">
+                <a href="/adotar" class="btn-hero" style="font-size: 0.9rem; padding: 8px 20px;">Ver Todos os Pets</a>
+            </div>
+        </div>
+        <div class="pets-grid">
+            <div class="pet-card">
+                <div class="pet-image">
+                    <img src="https://via.placeholder.com/400x200/457b9d/FFFFFF?text=Luna" alt="Foto da Luna">
+                    <button class="btn-favorito favorito-interativo" data-pet-id="1">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </div>
+                <div class="pet-info">
+                    <h3>Luna</h3>
+                    <div class="pet-meta">
+                        <span class="pet-tag">Cachorro</span>
+                        <span class="pet-tag">2 anos</span>
+                    </div>
+                    <p>Cachorrinha dócil e brincalhona, resgatada de uma situação de abandono...</p>
+                    <div class="pet-actions">
+                        <a href="/pet/1" class="btn-pet">Conhecer</a>
+                    </div>
+                </div>
+            </div>
+            <div class="pet-card">
+                <div class="pet-image">
+                    <img src="https://via.placeholder.com/400x200/e63946/FFFFFF?text=Milo" alt="Foto do Milo">
+                    <button class="btn-favorito favorito-interativo" data-pet-id="2">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </div>
+                <div class="pet-info">
+                    <h3>Milo</h3>
+                    <div class="pet-meta">
+                        <span class="pet-tag">Gato</span>
+                        <span class="pet-tag">1 ano</span>
+                    </div>
+                    <p>Gatinho curioso e carinhoso, adora uma soneca na janela e brincar com bolinhas...</p>
+                    <div class="pet-actions">
+                        <a href="/pet/2" class="btn-pet">Conhecer</a>
+                    </div>
+                </div>
+            </div>
+            <div class="pet-card">
+                <div class="pet-image">
+                    <div>
+                        <span>Sem imagem</span>
+                    </div>
+                    <button class="btn-favorito favorito-interativo" data-pet-id="3">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </div>
+                <div class="pet-info">
+                    <h3>Thor</h3>
+                    <div class="pet-meta">
+                        <span class="pet-tag">Cachorro</span>
+                        <span class="pet-tag">5 anos</span>
+                    </div>
+                    <p>Porte grande, muito protetor e companheiro. Ideal para quem tem espaço e tempo...</p>
+                    <div class="pet-actions">
+                        <a href="/pet/3" class="btn-pet">Conhecer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="pets-perdidos-carrossel">
+        <div class="container">
+            <div class="text-center mb-5">
+            <div class="btn btn-divulgar"
+                style="color: #2c3e50; font-weight: 650; font-size: 2.2rem; text-decoration: none; display: inline-block; cursor: default;">
+                <i class="bi bi-megaphone me-2"></i> Pets Perdidos
+            </div>
+                <p style="color: #6c757d;">Ajude esses amigos a voltarem para casa</p>
+                <div class="mt-4">
+                    <a href="/pets-perdidos" class="btn btn-divulgar-custom">
+                        <i class="bi bi-megaphone me-2"></i> Ver Todos
+                    </a>
+                </div>
+            </div>
+
+            <div class="carrossel-container">
+                <div class="carrossel-wrapper">
+                    <div class="carrossel-track" id="carrosselPerdidos">
+                        <div class="carrossel-item">
+                            <div class="pet-card-mini">
+                                <div class="pet-image-mini">
+                                    <img src="https://via.placeholder.com/300x150/a8dadc/1d3557?text=Bela"
+                                        alt="Bela">
+                                    <div class="pet-status-mini">Perdido</div>
+                                </div>
+                                <div class="pet-info-mini">
+                                    <h5>Bela</h5>
+                                    <div class="pet-meta">
+                                        <span class="especie">Cachorro</span>
+                                        <span class="raca">Poodle</span>
+                                    </div>
+                                    <p class="local">Rua das Flores, Centro...</p>
+                                    <div class="pet-actions-mini">
+                                        <a href="#" target="_blank" class="btn-whatsapp-mini">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                        <a href="/pets-perdidos" class="btn-info-mini">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carrossel-item">
+                            <div class="pet-card-mini">
+                                <div class="pet-image-mini">
+                                    <img src="https://via.placeholder.com/300x150/457b9d/1d3557?text=Mingau"
+                                        alt="Mingau">
+                                    <div class="pet-status-mini">Perdido</div>
+                                </div>
+                                <div class="pet-info-mini">
+                                    <h5>Mingau</h5>
+                                    <div class="pet-meta">
+                                        <span class="especie">Gato</span>
+                                        <span class="raca">Siamês</span>
+                                    </div>
+                                    <p class="local">Bairro Novo, Próx. Praça...</p>
+                                    <div class="pet-actions-mini">
+                                        <a href="#" target="_blank" class="btn-whatsapp-mini">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                        <a href="/pets-perdidos" class="btn-info-mini">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carrossel-item">
+                            <div class="pet-card-mini">
+                                <div class="pet-image-mini">
+                                    <img src="https://via.placeholder.com/300x150/e63946/1d3557?text=Rex"
+                                        alt="Rex">
+                                    <div class="pet-status-mini">Perdido</div>
+                                </div>
+                                <div class="pet-info-mini">
+                                    <h5>Rex</h5>
+                                    <div class="pet-meta">
+                                        <span class="especie">Cachorro</span>
+                                        <span class="raca">Labrador</span>
+                                    </div>
+                                    <p class="local">Condomínio Alphaville...</p>
+                                    <div class="pet-actions-mini">
+                                        <a href="#" target="_blank" class="btn-whatsapp-mini">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                        <a href="/pets-perdidos" class="btn-info-mini">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carrossel-item">
+                            <div class="pet-card-mini">
+                                <div class="pet-image-mini">
+                                    <img src="https://via.placeholder.com/300x150/f4a261/1d3557?text=Duque"
+                                        alt="Duque">
+                                    <div class="pet-status-mini">Perdido</div>
+                                </div>
+                                <div class="pet-info-mini">
+                                    <h5>Duque</h5>
+                                    <div class="pet-meta">
+                                        <span class="especie">Cachorro</span>
+                                        <span class="raca">SRD</span>
+                                    </div>
+                                    <p class="local">Próximo ao Mercado...</p>
+                                    <div class="pet-actions-mini">
+                                        <a href="#" target="_blank" class="btn-whatsapp-mini">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                        <a href="/pets-perdidos" class="btn-info-mini">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="carrossel-indicators">
+                    <button class="carrossel-indicator active" data-slide="0"></button>
+                    <button class="carrossel-indicator" data-slide="1"></button>
+                    <button class="carrossel-indicator" data-slide="2"></button>
+                    <button class="carrossel-indicator" data-slide="3"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+   <div id="modalDicas" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModalDicas()">&times;</span>
+            <h2>💡 Assistente Virtual de Adoção</h2>
+
+            <div class="chat-container">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message ia-message">
+                        <strong>Assistente:</strong> Olá! Sou seu assistente virtual especializado em adoção e cuidados com
+                        pets. Como posso ajudar você hoje? 🐾
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="pergunta-ia" placeholder="Digite sua pergunta sobre adoção, cuidados, saúde...">
+                    <button onclick="simularEnvioIA()">Enviar</button>
+                </div>
+
+                <div class="exemplos-perguntas">
+                    <p><strong>Exemplos de perguntas:</strong></p>
+                    <button class="exemplo-btn"
+                        onclick="usarExemplo('Como preparar minha casa para um gato novo?')">Preparar casa para
+                        gato</button>
+                    <button class="exemplo-btn" onclick="usarExemplo('Quais vacinas um filhote precisa?')">Vacinas para
+                        filhote</button>
+                    <button class="exemplo-btn"
+                        onclick="usarExemplo('Como adestrar um cachorro adulto?')">Adestramento</button>
+                    <button class="exemplo-btn"
+                        onclick="usarExemplo('Qual a alimentação ideal para um pet idoso?')">Alimentação para
+                        idosos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background-color: #34495e; color: white; text-align: center; padding: 20px;">
+        [Simulação de Rodapé]
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // Funções do Modal de Dicas (AJUSTADAS para não usar a rota /ia-dicas)
+        function abrirModalDicas() {
+            document.getElementById('modalDicas').style.display = 'block';
+        }
+
+        function fecharModalDicas() {
+            document.getElementById('modalDicas').style.display = 'none';
+        }
+
+        function usarExemplo(pergunta) {
+            document.getElementById('pergunta-ia').value = pergunta;
+        }
+
+        // Função SIMULADA de envio da IA
+        function simularEnvioIA() {
+            const perguntaInput = document.getElementById('pergunta-ia');
+            const pergunta = perguntaInput.value.trim();
+            const chatMessages = document.getElementById('chat-messages');
+
+            if (!pergunta) {
+                alert('Por favor, digite uma pergunta.');
+                return;
+            }
+
+            // Adicionar pergunta do usuário ao chat
+            chatMessages.innerHTML += `
+                <div class="message user-message">
+                    <strong>Você:</strong> ${pergunta}
+                </div>
+            `;
+
+            // Limpar input e simular carregamento
+            perguntaInput.value = '';
+            perguntaInput.disabled = true;
+
+            const loadingId = 'loading-' + Date.now();
+            chatMessages.innerHTML += `
+                <div id="${loadingId}" class="message ia-message">
+                    <strong>Assistente:</strong> Pensando... ⏳
+                </div>
+            `;
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Simular a resposta da IA após 1.5s
+            setTimeout(() => {
+                const respostaSimulada = "Esta é uma resposta SIMULADA para a sua pergunta: **" + pergunta + "**. No seu projeto Flask, a resposta real viria da sua API (`/ia-dicas`).";
+
+                document.getElementById(loadingId).remove();
+
+                chatMessages.innerHTML += `
+                    <div class="message ia-message">
+                        <strong>Assistente:</strong> ${respostaSimulada}
+                    </div>
+                `;
+
+                perguntaInput.disabled = false;
+                perguntaInput.focus();
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                // Para simular um erro, descomente:
+                // document.getElementById(loadingId).remove();
+                // chatMessages.innerHTML += `
+                //     <div class="message ia-message" style="border-left-color: #f44336;">
+                //         <strong>Assistente:</strong> Desculpe, ocorreu um erro. (SIMULADO) 😔
+                //     </div>
+                // `;
+                // perguntaInput.disabled = false;
+                // perguntaInput.focus();
+                // chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            }, 1500);
+        }
+
+        // Permitir enviar com Enter (AJUSTADO)
+        document.addEventListener('DOMContentLoaded', function () {
+            const perguntaInput = document.getElementById('pergunta-ia');
+            if (perguntaInput) {
+                perguntaInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        simularEnvioIA(); // Chama a função SIMULADA
+                    }
+                });
+            }
+
+            // Fechar modal clicando fora
+            window.addEventListener('click', function (event) {
+                const modal = document.getElementById('modalDicas');
+                if (event.target === modal) {
+                    fecharModalDicas();
+                }
+            });
+        });
+
+
+
+        // FUNÇÕES DE FAVORITO (Apenas para visualização do efeito, sem persistência)
+        function showAlert(message, type) {
+            const existingAlerts = document.querySelectorAll('.custom-alert');
+            existingAlerts.forEach(alert => alert.remove());
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `custom-alert alert-${type}`;
+            alertDiv.style.cssText = `
+                position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px;
+                color: white; z-index: 10000; font-weight: 500;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideIn 0.3s ease;
+            `;
+
+            if (type === 'success') {
+                alertDiv.style.background = '#28a745';
+            } else {
+                alertDiv.style.background = '#dc3545';
+            }
+
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => alertDiv.remove(), 300);
+                }
+            }, 3000);
+        }
+
+        function toggleFavoritoSimulado(button) {
+            // Esta função apenas simula o clique, sem a API de backend
+            const icon = button.querySelector('i');
+            const isAtivo = button.classList.contains('ativo');
+            const petId = button.getAttribute('data-pet-id');
+            const petName = `Pet ID ${petId}`; // Nome estático para a simulação
+
+            if (isAtivo) {
+                // Desfavoritar
+                icon.className = 'bi bi-heart';
+                button.classList.remove('ativo');
+                showAlert(`"${petName}" removido dos seus favoritos. (SIMULADO)`, 'success');
+            } else {
+                // Favoritar
+                icon.className = 'bi bi-heart-fill';
+                button.classList.add('ativo');
+                showAlert(`"${petName}" adicionado aos seus favoritos! (SIMULADO)`, 'success');
+            }
+
+            // Feedback visual
+            button.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adiciona listener de clique para a função SIMULADA de favoritar
+            document.querySelectorAll('.btn-favorito[data-pet-id]').forEach(button => {
+                // Remove o fetch da API e usa a função local
+                button.addEventListener('click', function () {
+                    toggleFavoritoSimulado(button);
+                });
+            });
+        });
+
+        // CARROSSEL PETS PERDIDOS (Mantido o JS original, sem a necessidade de lógica Python)
+        let carrosselIndex = 0;
+        let autoPlayInterval;
+
+        const carrossel = document.getElementById('carrosselPerdidos');
+        const items = document.querySelectorAll('.carrossel-item');
+        const indicators = document.querySelectorAll('.carrossel-indicator');
+
+        indicators.forEach((indicator, index) => {
+            const slideIndex = indicator.getAttribute('data-slide');
+            const idx = slideIndex !== null ? parseInt(slideIndex, 10) : index;
+            indicator.addEventListener('click', () => irParaSlide(idx));
+        });
+
+        function getItemsPerView() {
+            if (window.innerWidth < 769) return 1;
+            if (window.innerWidth < 1025) return 2;
+            return 3;
+        }
+
+        function atualizarCarrossel() {
+            if (!carrossel || items.length === 0) return;
+
+            const itemsPerView = getItemsPerView();
+            // Pega a largura do primeiro item para calcular o deslocamento
+            // 20px é o gap (padding: 0 10px em cada item)
+            const itemWidth = items[0] ? items[0].offsetWidth : 300; 
+            const itemMargin = 20;
+            const translateX = -carrosselIndex * (itemWidth + itemMargin);
+            carrossel.style.transform = `translateX(${translateX}px)`;
+
+            indicators.forEach((indicator, index) => {
+                // A lógica do indicador precisa levar em conta a posição real, não o índice simples se o número de itens for maior
+                const maxIndex = items.length - itemsPerView;
+                indicator.classList.toggle('active', index === carrosselIndex || (index >= maxIndex && carrosselIndex >= maxIndex));
+            });
+        }
+
+        function moverCarrossel(direction) {
+            if (items.length === 0) return;
+
+            const totalItems = items.length;
+            const itemsPerView = getItemsPerView();
+            const maxIndex = totalItems - itemsPerView;
+
+            carrosselIndex += direction;
+
+            if (carrosselIndex < 0) {
+                carrosselIndex = maxIndex > 0 ? maxIndex : 0; // Vai para o último slide visível
+            } else if (carrosselIndex > maxIndex) {
+                carrosselIndex = 0; // Volta para o primeiro
+            }
+
+            atualizarCarrossel();
+            resetAutoPlay();
+        }
+
+        function irParaSlide(index) {
+            const itemsPerView = getItemsPerView();
+            const maxIndex = items.length - itemsPerView;
+
+            if (index > maxIndex) {
+                carrosselIndex = maxIndex > 0 ? maxIndex : 0;
+            } else {
+                carrosselIndex = index;
+            }
+            
+            atualizarCarrossel();
+            resetAutoPlay();
+        }
+
+        function iniciarAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+            }
+            if (items.length > getItemsPerView()) { // Só inicia se houver mais itens do que o visível
+                autoPlayInterval = setInterval(() => {
+                    moverCarrossel(1);
+                }, 4000);
+            }
+        }
+
+        function resetAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+            }
+            iniciarAutoPlay();
+        }
+
+        function pausarAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Carrossel Perdidos
+            const carrosselContainer = document.querySelector('.carrossel-container');
+
+            setTimeout(() => {
+                atualizarCarrossel();
+                iniciarAutoPlay();
+            }, 100);
+
+            if (carrosselContainer) {
+                carrosselContainer.addEventListener('mouseenter', pausarAutoPlay);
+                carrosselContainer.addEventListener('mouseleave', iniciarAutoPlay);
+            }
+
+            window.addEventListener('resize', function () {
+                atualizarCarrossel();
+                resetAutoPlay();
+            });
+        });
+    </script>
 </body>
-</html> -->
+
+</html>

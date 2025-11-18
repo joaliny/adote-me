@@ -54,6 +54,8 @@ def create_database():
                     -- Dados Protetor/ONG
                     nome_organizacao VARCHAR(100),
                     cnpj VARCHAR(18) UNIQUE, 
+
+                    foto_perfil_url VARCHAR(255) DEFAULT NULL,
                     
                     -- Campos de controle
                     verificado BOOLEAN DEFAULT FALSE,
@@ -124,7 +126,7 @@ def create_database():
             ''')
             print("✅ Tabela 'favoritos' criada/verificada")
             
-            # 7. Criar tabela de pets perdidos ← ADICIONE AQUI
+            # 7. Criar tabela de pets perdidos
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS pets_perdidos (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -156,7 +158,46 @@ def create_database():
             ''')
             print("✅ Tabela 'pets_perdidos' criada/verificada")
 
-            # 8. Criar admin principal apenas se não existir nenhum admin
+            # 8. Criar tabela de tópicos (blog)
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS topicos (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    nome VARCHAR(100) UNIQUE NOT NULL
+                )
+            ''')
+            print("✅ Tabela 'topicos' criada/verificada")
+
+            # 9. Criar tabela do Blog
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS blog_posts (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    titulo VARCHAR(255) NOT NULL,
+                    subtitulo TEXT,
+                    descricao TEXT NOT NULL,
+                    imagem_principal_url VARCHAR(255),
+                    autor_id INT NOT NULL,
+                    topico_id INT NULL,
+                    data_postagem DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    data_edicao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (autor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                    FOREIGN KEY (topico_id) REFERENCES topicos(id) ON DELETE SET NULL
+                )
+            ''')
+            print("✅ Tabela 'blog_posts' criada/verificada")
+
+            # 10. Inserir tópicos padrão (PARA PESQUISA BLOG)
+            topicos_padrao = [('Saúde'), ('Adoção Responsável'), ('Dicas de Treino'), ('Histórias'), ('Cuidados')]
+            for topico in topicos_padrao:
+                try:
+                    cursor.execute("INSERT INTO topicos (nome) VALUES (%s)", (topico,))
+                except mysql.connector.Error as err:
+                    if err.errno == 1062: # Erro de duplicidade
+                        print(f"ℹ️ Tópico '{topico}' já existe")
+                    else:
+                        raise err
+            print("✅ Tópicos padrão inseridos/verificados")
+
+            # 11. Criar admin principal apenas se não existir nenhum admin
             criar_admin_principal(cursor)
             
             connection.commit()
@@ -164,7 +205,6 @@ def create_database():
             connection.close()
             
             print("🎉 Banco de dados inicializado com sucesso!")
-            print("📊 Tabelas criadas: usuarios, pets, adocoes, favoritos, pets_perdidos")
             
     except Error as e:
         print(f"❌ Erro ao criar banco de dados: {e}")

@@ -22,12 +22,19 @@
         
         /* Header e Navegação */
         header {
-            background-color: white;
+            /* Fundo branco com 95% de opacidade */
+            background-color: rgba(255, 255, 255, 0.95);
+            /* Efeito de vidro fosco (blur) */
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
+
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             padding: 12px 0;
             position: sticky;
             top: 0;
             z-index: 1000;
+            /* Adiciona uma transição suave */
+            transition: background-color 0.3s ease; 
         }
         
         .container-header {
@@ -275,6 +282,148 @@
             color: white;
         }
 
+/* --- Estilos do Avatar no Header --- */
+
+.header-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 8px;
+    border: 2px solid #007bff; /* Borda azul */
+    background-color: #f0f0f0; /* Fundo para fallback */
+}
+
+.header-avatar-icon {
+    font-size: 28px;
+    margin-right: 8px;
+    color: #007bff;
+    vertical-align: middle;
+}
+
+/* --- ESTILOS PARA HEADER TRANSPARENTE NA HOME --- */
+
+header.header-transparent {
+    background-color: transparent; 
+    box-shadow: none;
+    position: absolute;
+    width: 100%;
+    top: 0;
+}
+
+/* Deixa os textos e ícones brancos no header transparente */
+header.header-transparent .logo,
+header.header-transparent .logo span,
+header.header-transparent nav a,
+header.header-transparent .dropdown-toggle {
+    color: white !important; /* !important para sobrepor outros estilos */
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); /* Sombra para legibilidade */
+}
+
+/* Deixa a linha do link ativo branca */
+header.header-transparent nav a.active::after {
+    background-color: white;
+}
+
+
+/* (NOVO) Botão Entrar: Fundo branco, letra azul */
+header.header-transparent .btn-login {
+    background-color: white;
+    color: var(--primary-color) !important;
+    border-color: white;
+    text-shadow: none; /* Remove sombra do texto azul */
+}
+
+header.header-transparent .btn-login:hover {
+    background-color: transparent;
+    color: white !important;
+}
+
+/* (NOVO) Botão Cadastrar: Fundo azul, letra branca */
+header.header-transparent .btn-register {
+    background-color: var(--primary-color);
+    color: white !important;
+    border-color: var(--primary-color);
+    text-shadow: none; 
+ }
+
+header.header-transparent .btn-register:hover {
+    background-color: #2980b9; /* Cor hover original */
+    border-color: #2980b9;
+}
+
+
+
+
+/* Estilo do dropdown do usuário no header transparente */
+header.header-transparent .dropdown-toggle {
+    border-color: white !important;
+}
+
+header.header-transparent .dropdown-toggle:hover {
+    background-color: white !important;
+    color: var(--primary-color) !important;
+}
+
+header.header-transparent .header-avatar {
+    border-color: white;
+}
+
+/* --- RESPONSIVIDADE DO CABEÇALHO --- */
+
+/* Telas médias e pequenas (tablets e celulares) */
+@media (max-width: 992px) {
+    .container-header {
+        flex-direction: column;
+        /* Empilha os itens: Logo, Nav, Botões */
+        gap: 15px;
+        /* Adiciona um espaço entre os itens empilhados */
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+        /* Permite que os links quebrem para a próxima linha */
+        justify-content: center;
+        /* Centraliza os links quando eles quebram a linha */
+        gap: 10px 20px;
+        /* Espaço vertical e horizontal entre os links */
+    }
+
+    nav li {
+        text-align: center;
+        /* Garante que o texto dentro do <li> esteja centrado */
+    }
+
+    .auth-buttons {
+        justify-content: center;
+        /* Centraliza os botões de login/cadastro */
+    }
+}
+
+/* Telas muito pequenas (celulares pequenos) */
+@media (max-width: 480px) {
+    nav ul {
+        gap: 10px;
+        /* Diminui ainda mais o espaço entre os links */
+    }
+
+    .auth-buttons {
+        flex-direction: column;
+        /* Empilha os botões "Entrar" e "Cadastrar" */
+        width: 100%;
+        max-width: 250px;
+        /* Define uma largura máxima para os botões empilhados */
+    }
+
+    .auth-buttons .btn-login,
+    .auth-buttons .btn-register {
+        width: 100%;
+        /* Faz os botões ocuparem 100% da largura */
+        text-align: center;
+    }
+}
 
 
 

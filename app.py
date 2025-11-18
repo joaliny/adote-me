@@ -10,7 +10,6 @@ from email.mime.multipart import MIMEMultipart
 import os
 import requests
 from dotenv import load_dotenv
-import MySQLdb.cursors
 from datetime import datetime, timedelta
 import traceback
 import secrets
@@ -38,7 +37,12 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") # Use a variável do .env
 genai.configure(api_key=GEMINI_API_KEY)
 
 # Função para obter conexão PyMySQL (fallback)
-def get_db():
+def get_db(dict_cursor=False):
+    """Retorna uma conexão PyMySQL"""
+    
+    # Define qual cursor usar
+    cursorclass = pymysql.cursors.DictCursor if dict_cursor else pymysql.cursors.Cursor
+    
     return pymysql.connect(
         host=app.config.get('MYSQL_HOST'),
         user=app.config.get('MYSQL_USER'),
@@ -47,19 +51,24 @@ def get_db():
         port=int(app.config.get('MYSQL_PORT')),
         charset=app.config.get('MYSQL_CHARSET'),
         autocommit=False,
+        cursorclass=cursorclass  # <-- ADICIONADO AQUI
     )
 
 # Função para obter cursor (flask_mysqldb ou PyMySQL)
-def db_cursor():
+def db_cursor(dict_cursor=False):
     """Retorna cursor usando flask_mysqldb se existir, senão PyMySQL."""
     conn = getattr(mysql, "connection", None)
     if conn is None:
-        conn = get_db()
+        conn = get_db(dict_cursor=dict_cursor) # <-- Parâmetro passado aqui
         from_fallback = True
     else:
         from_fallback = False
 
-    cur = conn.cursor()
+    # Pede o cursor correto (padrão ou DictCursor)
+    if dict_cursor:
+        cur = conn.cursor(pymysql.cursors.DictCursor)
+    else:
+        cur = conn.cursor()
 
     # devolve junto a info se é fallback para podermos fechar depois
     return conn, cur, from_fallback
@@ -68,10 +77,13 @@ def db_cursor():
 mysql = MySQL()
 mysql.init_app(app)
 
-# Configurações de upload
+# ⭐ PASTA PARA UPLOADS DE IMAGENS ⭐
 UPLOAD_FOLDER = 'static/imagens'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
+# ⭐ PASTA PARA FOTOS DE PERFIL ⭐
+FOTO_PERFIL_FOLDER = 'static/fotos_perfil'
+app.config['FOTO_PERFIL_FOLDER'] = FOTO_PERFIL_FOLDER
 
 # ✅ ADICIONE ESTA FUNÇÃO:
 def allowed_file(filename):
@@ -79,7 +91,7 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 
-# Mudanças na conexão e cursor do MySQL (HENRIQUE)
+# Mudanças na conexão e cursor do MySQL para (HENRIQUE)
 # cur = mysql.connection.cursor()  ===>  conn, cur, fb = db_cursor()
 # mysql.connection.commit()  =========>  conn.commit()
 # cur.close()  =======================>  cur.close(); if fb: conn.close()
@@ -129,7 +141,8 @@ def obter_usuario_atual():
             'id': session.get('usuario_id'),
             'nome': session.get('usuario_nome'),
             'email': session.get('usuario_email'),
-            'tipo': session.get('usuario_tipo')
+            'tipo': session.get('usuario_tipo'),
+            'foto_url': session.get('usuario_foto')
         }
         print(f"✅ USUÁRIO LOGADO: {usuario_data}")
         return usuario_data
@@ -194,7 +207,7 @@ def login_usuario():
         print(f"Tentativa de login: {email}")
 
         conn, cur, fb = db_cursor()
-        cur.execute("SELECT id, nome, email, senha, tipo FROM usuarios WHERE email = %s", (email,))
+        cur.execute("SELECT id, nome, email, senha, tipo, foto_perfil_url FROM usuarios WHERE email = %s", (email,))
         usuario = cur.fetchone()
         cur.close()
         if fb: conn.close()
@@ -210,6 +223,7 @@ def login_usuario():
                 session['usuario_email'] = usuario[2]
                 session['usuario_tipo'] = usuario[4]
                 session['logado'] = True
+                session['usuario_foto'] = usuario[5]
                 
                 print("=== SESSÃO CRIADA ===")
                 print(f"Session após login: {dict(session)}")
@@ -238,6 +252,10 @@ def cadastro():
 @app.route('/cadastrar_usuario', methods=['POST'])
 def cadastrar_usuario():
     """Processa o cadastro de novo usuário"""
+    
+    # ⭐ Garantir que a pasta de fotos de perfil exista
+    os.makedirs(app.config['FOTO_PERFIL_FOLDER'], exist_ok=True)
+            
     try:
         print("=== INICIANDO CADASTRO DE USUÁRIO ===")
         
@@ -265,6 +283,10 @@ def cadastrar_usuario():
         cpf = request.form.get('cpf') if tipo == 'adotante' else None
         cnpj = request.form.get('cnpj') if tipo == 'protetor' else None
         nome_organizacao = request.form.get('nome_organizacao') if tipo == 'protetor' else None
+        
+        # ⭐ Obter a foto (opcional)
+        foto_perfil = request.files.get('foto_perfil')
+        foto_url_para_db = None
         
         print(f"Dados recebidos: Tipo={tipo}, Nome={nome}, Email={email}")
 
@@ -308,17 +330,31 @@ def cadastrar_usuario():
                 return redirect(url_for('cadastro'))
                 
         except Exception as db_error:
-            # Trata erro se o campo for nulo e tiver unique (ex: dois protetores sem cpf)
+            # (Tratamento de erro de duplicidade continua o mesmo)
             if "Duplicate entry" in str(db_error) and "for key 'cpf'" in str(db_error):
-                # Ignora, pois o CPF é nulo
                 pass
             elif "Duplicate entry" in str(db_error) and "for key 'cnpj'" in str(db_error):
-                 # Ignora, pois o CNPJ é nulo
-                pass
+                 pass
             else:
                  print(f"ERRO AO VERIFICAR DUPLICIDADE: {str(db_error)}")
                  flash(f'Erro no banco de dados: {str(db_error)}', 'error')
                  return redirect(url_for('cadastro'))
+
+        # ⭐ Processar foto de perfil (se enviada)
+        if foto_perfil and foto_perfil.filename != '' and allowed_file(foto_perfil.filename):
+            try:
+                # Gerar um nome de arquivo único para evitar conflitos
+                timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+                filename = secure_filename(foto_perfil.filename)
+                unique_filename = f"user_{timestamp}_{filename}"
+                
+                file_path = os.path.join(app.config['FOTO_PERFIL_FOLDER'], unique_filename)
+                foto_perfil.save(file_path)
+                foto_url_para_db = f"/static/fotos_perfil/{unique_filename}" # Caminho relativo
+                print(f"✅ Foto de perfil salva em: {foto_url_para_db}")
+            except Exception as e:
+                print(f"⚠️ Erro ao salvar foto de perfil (opcional): {e}")
+                # Continua o cadastro sem foto, pois é opcional
 
         # Criptografar senha
         senha_hash = generate_password_hash(senha)
@@ -326,16 +362,19 @@ def cadastrar_usuario():
 
         # Inserir no banco
         try:
+            # ⭐ Query INSERT atualizada para incluir 'foto_perfil_url'
             cur.execute("""
                 INSERT INTO usuarios 
                 (nome, email, senha, telefone, tipo, 
                  cep, logradouro, numero, bairro, cidade, estado,
                  cpf, nome_organizacao, cnpj, 
+                 foto_perfil_url, 
                  verificado, data_cadastro)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
             """, (nome, email, senha_hash, telefone, tipo, 
                   cep, logradouro, numero, bairro, cidade, estado,
                   cpf, nome_organizacao, cnpj,
+                  foto_url_para_db,  # <-- Novo valor adicionado
                   False)) # Verificado=False por padrão
 
             conn.commit()
@@ -359,7 +398,7 @@ def cadastrar_usuario():
         flash(f'Erro interno no servidor: {str(e)}', 'error')
         return redirect(url_for('cadastro'))
 
-
+# Rota de logout
 @app.route('/logout')
 def logout():
     """Faz logout do usuário limpando a sessão"""
@@ -367,18 +406,106 @@ def logout():
     flash('Você saiu da sua conta.', 'info')
     return redirect(url_for('home'))
 
+# Página da conta do usuário
 
-@app.route('/minha-conta')
+@app.route('/minha-conta', methods=['GET', 'POST'])
 def minha_conta():
-    """Página da conta do usuário logado"""
+    """Página da conta do usuário para ver e editar dados"""
     usuario = obter_usuario_atual()
     if not usuario:
         flash('Faça login para acessar sua conta.', 'error')
         return redirect(url_for('login'))
+
+    # Garantir que a pasta de fotos de perfil exista
+    os.makedirs(app.config['FOTO_PERFIL_FOLDER'], exist_ok=True)
+
+    if request.method == 'POST':
+        try:
+            # Obter dados do formulário
+            nome = request.form.get('nome')
+            telefone = request.form.get('telefone')
+            cep = request.form.get('cep')
+            logradouro = request.form.get('logradouro')
+            numero = request.form.get('numero')
+            bairro = request.form.get('bairro')
+            cidade = request.form.get('cidade')
+            estado = request.form.get('estado')
+            cpf = request.form.get('cpf')
+            cnpj = request.form.get('cnpj')
+            nome_organizacao = request.form.get('nome_organizacao')
+
+            foto_perfil = request.files.get('foto_perfil')
+
+            conn, cur, fb = db_cursor()
+
+            # Buscar foto antiga para o caso de não enviar uma nova
+            cur.execute("SELECT foto_perfil_url FROM usuarios WHERE id = %s", (usuario['id'],))
+            foto_url_atual = cur.fetchone()[0]
+
+            # Se uma nova foto foi enviada
+            if foto_perfil and foto_perfil.filename != '' and allowed_file(foto_perfil.filename):
+                filename = secure_filename(f"user_{usuario['id']}_{foto_perfil.filename}")
+                file_path = os.path.join(app.config['FOTO_PERFIL_FOLDER'], filename)
+                foto_perfil.save(file_path)
+                foto_url_atual = f"/static/fotos_perfil/{filename}" # Caminho relativo
+                print(f"✅ Nova foto salva em: {foto_url_atual}")
+
+            # Atualizar dados no banco
+            cur.execute("""
+                UPDATE usuarios SET
+                nome = %s, telefone = %s, cep = %s, logradouro = %s, numero = %s, 
+                bairro = %s, cidade = %s, estado = %s, cpf = %s, cnpj = %s, 
+                nome_organizacao = %s, foto_perfil_url = %s
+                WHERE id = %s
+            """, (
+                nome, telefone, cep, logradouro, numero, 
+                bairro, cidade, estado, cpf, cnpj, 
+                nome_organizacao, foto_url_atual, usuario['id']
+            ))
+            conn.commit()
+            cur.close()
+            if fb: conn.close()
+
+            # ⭐ ATUALIZAR SESSÃO IMEDIATAMENTE ⭐
+            session['usuario_nome'] = nome
+            session['usuario_foto'] = foto_url_atual
+
+            flash('Dados atualizados com sucesso!', 'success')
+            return redirect(url_for('minha-conta'))
+
+        except Exception as e:
+            conn.rollback()
+            print(f"❌ Erro ao atualizar conta: {e}")
+            flash('Erro ao atualizar seus dados.', 'error')
+            # Precisamos recarregar os dados para o formulário mesmo em caso de erro no POST
+            # Por isso, vamos para o bloco GET (pulando o redirect)
+
+    # Se for GET (ou se o POST falhou e precisa recarregar)
+    try:
+        # ⭐ CORREÇÃO AQUI: Pedimos um DictCursor
+        conn, cur, fb = db_cursor(dict_cursor=True) 
+        
+        # ⭐ REMOVIDA a linha errada: cur = conn.cursor(MySQLdb.cursors.DictCursor)
+        
+        cur.execute("SELECT * FROM usuarios WHERE id = %s", (usuario['id'],))
+        dados_usuario = cur.fetchone() # Agora 'dados_usuario' será um dicionário
+        cur.close()
+        if fb: conn.close()
+        
+        if not dados_usuario:
+             flash('Erro ao carregar dados do usuário.', 'error')
+             return redirect(url_for('home'))
+
+        return render_template('minha-conta.html', 
+                             usuario=usuario, # Da sessão (para o header)
+                             dados=dados_usuario, # Do DB (para o form)
+                             pagina='minha-conta')
+    except Exception as e:
+        print(f"❌ Erro ao carregar dados da conta (GET): {e}")
+        flash('Erro ao carregar dados da conta.', 'error')
+        return redirect(url_for('home'))
     
-    return render_template('minha_conta.html', usuario=usuario, pagina='minha-conta')
-
-
+    
 
     # ========== Rotas de Recuperação de Senha ==========
 @app.route('/esqueci-senha', methods=['GET', 'POST'])
@@ -634,8 +761,9 @@ def home():
     usuario = obter_usuario_atual()
     
     try:
-        # Buscar pets do MySQL - QUERY SEGURA
-        cur1 = mysql.connection.cursor()
+        
+        #cur1 = mysql.connection.cursor()      teu codigo
+        conn, cur1, fb = db_cursor()      #meucodigo
         
         # Verificar quais colunas existem
         cur1.execute("SHOW COLUMNS FROM pets")
@@ -663,9 +791,10 @@ def home():
             
         pets_data = cur1.fetchall()
         cur1.close()
+        if fb: conn.close()
         
         # BUSCAR PETS PERDIDOS PARA O CARROSSEL
-        cur2 = mysql.connection.cursor()
+        conn, cur2, fb = db_cursor()
         cur2.execute('''
             SELECT id, nome, especie, raca, local_desaparecimento, 
                    contato_telefone, foto_path, data_desaparecimento
@@ -676,6 +805,7 @@ def home():
         ''')
         pets_perdidos_carrossel_data = cur2.fetchall()
         cur2.close()
+        if fb: conn.close()
         
         # Formatar pets - ADAPTABLE
         pets = []
@@ -823,7 +953,8 @@ def detalhes_pet(id):
     nome = request.args.get('nome', '')
     mostrar_modal_login = request.args.get('mostrar_modal_login') == 'true'
     
-    cur = mysql.connection.cursor()
+    conn, cur, fb = db_cursor()
+
     
     # Verificar quais colunas existem
     cur.execute("SHOW COLUMNS FROM pets")
@@ -915,7 +1046,7 @@ def cadastrar():
             caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], nome_arquivo)
             imagem.save(caminho_imagem)
 
-            cur = mysql.connection.cursor()
+            conn, cur, fb = db_cursor()
             
             # VERIFICAR QUAIS COLUNAS EXISTEM ANTES DE INSERIR
             cur.execute("SHOW COLUMNS FROM pets")
@@ -942,8 +1073,9 @@ def cadastrar():
                 """, (nome, especie, int(idade), descricao, imagem_url, usuario['id']))
                 print("✅ Pet cadastrado com campos BÁSICOS")
             
-            mysql.connection.commit()
+            conn.commit()
             cur.close()
+            if fb: conn.close()
 
             flash('Pet cadastrado com sucesso!', 'success')
             return redirect('/home')
@@ -2161,8 +2293,292 @@ def pets_encontrados():
                              pets_encontrados=[], 
                              pagina='pets_encontrados', usuario=usuario)
 
+# ========== Rotas do Blog ==========
+
+# ========== Rotas do Blog ==========
+
+def obter_dados_sidebar_blog():
+    """Função auxiliar para buscar tópicos e posts recentes para o sidebar"""
+    conn, cur, fb = db_cursor()
+    
+    # Buscar todos os tópicos
+    cur.execute("SELECT id, nome FROM topicos ORDER BY nome ASC")
+    topicos_sidebar = cur.fetchall()
+    
+    # Buscar 5 posts recentes
+    cur.execute("""
+        SELECT id, titulo, data_postagem 
+        FROM blog_posts 
+        ORDER BY data_postagem DESC 
+        LIMIT 5
+    """)
+    posts_recentes = cur.fetchall()
+    
+    cur.close()
+    if fb: conn.close()
+    return topicos_sidebar, posts_recentes
+
+
+@app.route('/blog')
+def blog_list():
+    """Página de listagem de posts (com filtro de pesquisa)"""
+    usuario = obter_usuario_atual()
+    
+    # Obter termo de pesquisa
+    query_pesquisa = request.args.get('q', None)
+    
+    try:
+        conn, cur, fb = db_cursor()
         
-     
+        # Query base
+        sql_query = """
+            SELECT b.id, b.titulo, b.subtitulo, b.imagem_principal_url, 
+                   b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
+            FROM blog_posts b
+            JOIN usuarios u ON b.autor_id = u.id
+            LEFT JOIN topicos t ON b.topico_id = t.id
+        """
+        params = []
+        
+        # Adicionar filtro de pesquisa
+        if query_pesquisa:
+            sql_query += " WHERE (b.titulo LIKE %s OR b.descricao LIKE %s)"
+            params.extend([f"%{query_pesquisa}%", f"%{query_pesquisa}%"])
+            titulo_pagina = f"Resultados para: '{query_pesquisa}'"
+        else:
+            titulo_pagina = "Blog Adote-aqui"
+
+        sql_query += " ORDER BY b.data_postagem DESC"
+        
+        cur.execute(sql_query, params)
+        posts_data = cur.fetchall()
+        
+        # Buscar dados do Sidebar
+        topicos_sidebar, posts_recentes = obter_dados_sidebar_blog()
+
+        cur.close()
+        if fb: conn.close()
+        
+        posts = []
+        for post in posts_data:
+            posts.append({
+                'id': post[0],
+                'titulo': post[1],
+                'subtitulo': post[2],
+                'imagem_principal_url': post[3] or '/static/imagens/pet-default.jpg',
+                'data_postagem': post[4],
+                'autor_nome': post[5],
+                'topico_nome': post[6]
+            })
+            
+        return render_template('blog.html', 
+                             posts=posts, 
+                             usuario=usuario, 
+                             pagina='blog',
+                             titulo_pagina=titulo_pagina,
+                             topicos_sidebar=topicos_sidebar,
+                             posts_recentes=posts_recentes)
+                             
+    except Exception as e:
+        print(f"❌ Erro ao carregar blog: {e}")
+        flash('Erro ao carregar o blog.', 'error')
+        return render_template('blog.html', posts=[], usuario=usuario, pagina='blog', 
+                             titulo_pagina="Erro", topicos_sidebar=[], posts_recentes=[])
+
+@app.route('/blog/topico/<int:topico_id>')
+def blog_por_topico(topico_id):
+    """Página de listagem de posts filtrados por tópico"""
+    usuario = obter_usuario_atual()
+    
+    try:
+        conn, cur, fb = db_cursor()
+        
+        # Buscar posts do tópico
+        cur.execute("""
+            SELECT b.id, b.titulo, b.subtitulo, b.imagem_principal_url, 
+                   b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
+            FROM blog_posts b
+            JOIN usuarios u ON b.autor_id = u.id
+            LEFT JOIN topicos t ON b.topico_id = t.id
+            WHERE b.topico_id = %s
+            ORDER BY b.data_postagem DESC
+        """, (topico_id,))
+        posts_data = cur.fetchall()
+        
+        # Buscar dados do Sidebar e nome do tópico
+        cur.execute("SELECT nome FROM topicos WHERE id = %s", (topico_id,))
+        topico_nome = cur.fetchone()[0]
+        
+        topicos_sidebar, posts_recentes = obter_dados_sidebar_blog()
+        
+        cur.close()
+        if fb: conn.close()
+        
+        posts = []
+        for post in posts_data:
+            posts.append({
+                'id': post[0],
+                'titulo': post[1],
+                'subtitulo': post[2],
+                'imagem_principal_url': post[3] or '/static/imagens/pet-default.jpg',
+                'data_postagem': post[4],
+                'autor_nome': post[5],
+                'topico_nome': post[6]
+            })
+            
+        return render_template('blog.html', 
+                             posts=posts, 
+                             usuario=usuario, 
+                             pagina='blog',
+                             titulo_pagina=f"Tópico: {topico_nome}",
+                             topicos_sidebar=topicos_sidebar,
+                             posts_recentes=posts_recentes)
+                             
+    except Exception as e:
+        print(f"❌ Erro ao carregar blog por tópico: {e}")
+        flash('Erro ao carregar posts.', 'error')
+        return redirect(url_for('blog_list'))
+
+
+@app.route('/blog/post/<int:post_id>')
+def blog_detalhe(post_id):
+    """Página de visualização de um post específico"""
+    usuario = obter_usuario_atual()
+    
+    try:
+        conn, cur, fb = db_cursor(dict_cursor=True) # Usando DictCursor
+        cur.execute("""
+            SELECT b.*, u.nome as autor_nome, t.nome as topico_nome, t.id as topico_id
+            FROM blog_posts b
+            JOIN usuarios u ON b.autor_id = u.id
+            LEFT JOIN topicos t ON b.topico_id = t.id
+            WHERE b.id = %s
+        """, (post_id,))
+        post = cur.fetchone()
+        
+        # Buscar dados do Sidebar
+        topicos_sidebar, posts_recentes = obter_dados_sidebar_blog()
+        
+        cur.close()
+        if fb: conn.close()
+        
+        if not post:
+            flash('Post não encontrado.', 'error')
+            return redirect(url_for('blog_list'))
+            
+        return render_template('post_detalhe.html', 
+                             post=post, 
+                             usuario=usuario, 
+                             pagina='blog',
+                             topicos_sidebar=topicos_sidebar,
+                             posts_recentes=posts_recentes)
+                             
+    except Exception as e:
+        print(f"❌ Erro ao carregar post: {e}")
+        flash('Erro ao carregar o post.', 'error')
+        return redirect(url_for('blog_list'))
+
+
+@app.route('/blog/novo', methods=['GET', 'POST'])
+def blog_novo():
+    """Página para criar um novo post no blog"""
+    usuario = obter_usuario_atual()
+    
+    if not usuario or usuario['tipo'] not in ('admin', 'protetor'):
+        flash('Você não tem permissão para criar posts.', 'error')
+        return redirect(url_for('blog_list'))
+        
+    try:
+        conn, cur, fb = db_cursor()
+        
+        if request.method == 'POST':
+            titulo = request.form.get('titulo')
+            subtitulo = request.form.get('subtitulo')
+            descricao = request.form.get('descricao')
+            topico_id = request.form.get('topico_id') # NOVO CAMPO
+            
+            if not all([titulo, descricao, topico_id]):
+                flash('Título, Descrição e Tópico são obrigatórios.', 'error')
+                # (Recarrega os tópicos para o formulário)
+                cur.execute("SELECT id, nome FROM topicos ORDER BY nome ASC")
+                topicos = cur.fetchall()
+                cur.close()
+                if fb: conn.close()
+                return render_template('criar_post.html', usuario=usuario, pagina='blog', topicos=topicos)
+
+            imagem_url = None
+            if 'imagem' in request.files:
+                imagem = request.files['imagem']
+                if imagem and imagem.filename != '' and allowed_file(imagem.filename):
+                    nome_arquivo = secure_filename(imagem.filename)
+                    caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], nome_arquivo)
+                    imagem.save(caminho_imagem)
+                    imagem_url = f"/static/imagens/{nome_arquivo}"
+            
+            cur.execute("""
+                INSERT INTO blog_posts 
+                (titulo, subtitulo, descricao, imagem_principal_url, autor_id, topico_id, data_postagem)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW())
+            """, (titulo, subtitulo, descricao, imagem_url, usuario['id'], topico_id))
+            
+            conn.commit()
+            post_id = cur.lastrowid
+            cur.close()
+            if fb: conn.close()
+            
+            flash('Novo post criado com sucesso!', 'success')
+            return redirect(url_for('blog_detalhe', post_id=post_id))
+            
+        # Se for GET
+        cur.execute("SELECT id, nome FROM topicos ORDER BY nome ASC")
+        topicos = cur.fetchall()
+        cur.close()
+        if fb: conn.close()
+        
+        return render_template('criar_post.html', 
+                             usuario=usuario, 
+                             pagina='blog',
+                             topicos=topicos) # Passa os tópicos para o select
+
+    except Exception as e:
+        conn.rollback()
+        print(f"❌ Erro ao criar/carregar post: {e}")
+        flash(f'Erro no formulário do post: {str(e)}', 'error')
+        return render_template('criar_post.html', usuario=usuario, pagina='blog', topicos=[])
+
+
+@app.route('/blog/apagar/<int:post_id>', methods=['POST'])
+def blog_apagar(post_id):
+    """Ação para apagar um post"""
+    usuario = obter_usuario_atual()
+    if not usuario:
+        flash('Faça login para apagar posts.', 'error')
+        return redirect(url_for('login'))
+        
+    try:
+        conn, cur, fb = db_cursor()
+        
+        cur.execute("SELECT autor_id FROM blog_posts WHERE id = %s", (post_id,))
+        post = cur.fetchone()
+        
+        if not post:
+            flash('Post não encontrado.', 'error')
+        elif usuario['tipo'] == 'admin' or post[0] == usuario['id']:
+            cur.execute("DELETE FROM blog_posts WHERE id = %s", (post_id,))
+            conn.commit()
+            flash('Post apagado com sucesso.', 'success')
+        else:
+            flash('Você não tem permissão para apagar este post.', 'error')
+            
+        cur.close()
+        if fb: conn.close()
+        return redirect(url_for('blog_list'))
+        
+    except Exception as e:
+        conn.rollback()
+        print(f"❌ Erro ao apagar post: {e}")
+        flash('Erro ao apagar o post.', 'error')
+        return redirect(url_for('blog_list'))
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -1,0 +1,31 @@
+/* static/css/minha-conta.css */
+
+.avatar-preview {
+    width: 80px;  /* Diminuído de 100px para 80px */
+    height: 80px; /* Diminuído de 100px para 80px */
+    border-radius: 50%; /* Garante que seja redonda */
+    object-fit: cover;
+    border: 4px solid #dee2e6;
+    background-color: #f8f9fa;
+}
+
+.avatar-preview-placeholder {
+    width: 80px;  /* Diminuído de 100px para 80px */
+    height: 80px; /* Diminuído de 100px para 80px */
+    border-radius: 50%; /* Garante que seja redonda */
+    background-color: #e9ecef;
+    border: 4px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-preview-placeholder .bi {
+    font-size: 2.5rem; /* Ajustado para o novo tamanho */
+    color: #adb5bd;
+}
+
+.list-group-item.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog - Adote-aqui{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        
+        <div class="col-lg-8">
+            <h1 class="mb-4">{{ titulo_pagina }}</h1>
+
+            {% if posts %}
+            {% for post in posts %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        <img src="{{ post.imagem_principal_url }}" class="img-fluid rounded-start" 
+                             alt="{{ post.titulo }}" style="height: 100%; object-fit: cover; min-height: 200px;">
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body d-flex flex-column h-100">
+                            <div>
+                                {% if post.topico_nome %}
+                                <span class="badge bg-primary mb-2">{{ post.topico_nome }}</span>
+                                {% endif %}
+                                <h3 class="card-title">{{ post.titulo }}</h3>
+                                <h5 class="card-subtitle mb-2 text-muted">{{ post.subtitulo }}</h5>
+                                <p class="card-text"><small class="text-muted">
+                                    Por <strong>{{ post.autor_nome }}</strong> em 
+                                    {{ post.data_postagem.strftime('%d/%m/%Y') }}
+                                </small></p>
+                            </div>
+                            <div class="mt-auto"> <a href="{{ url_for('blog_detalhe', post_id=post.id) }}" class="btn btn-primary">Leia Mais</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center p-5 bg-light rounded">
+                <h3>Nenhum post encontrado.</h3>
+                <p>Não encontramos posts que correspondam à sua busca ou tópico.</p>
+                <a href="{{ url_for('blog_list') }}" class="btn btn-secondary">Voltar ao Blog</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 100px;"> <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Pesquisar no Blog</h5>
+                        <form action="{{ url_for('blog_list') }}" method="GET">
+                            <div class="input-group">
+                                <input type="text" name="q" class="form-control" placeholder="Digite sua busca..." value="{{ request.args.get('q', '') }}">
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tópicos</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{{ url_for('blog_list') }}" class="text-decoration-none text-dark fw-bold">Ver Todos</a>
+                            </li>
+                            {% for topico in topicos_sidebar %}
+                            <li class="list-group-item">
+                                <a href="{{ url_for('blog_por_topico', topico_id=topico[0]) }}" class="text-decoration-none text-secondary">{{ topico[1] }}</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Posts Recentes</h5>
+                        <ul class="list-group list-group-flush">
+                            {% for post in posts_recentes %}
+                            <li class="list-group-item">
+                                <a href="{{ url_for('blog_detalhe', post_id=post[0]) }}" class="text-decoration-none text-secondary">
+                                    {{ post[1] }}
+                                    <br>
+                                    <small class="text-muted">{{ post[2].strftime('%d/%m/%Y') }}</small>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -5,21 +5,22 @@
 }
 
 html,
-body {
+body.body-cadastro {
     height: 100%;
     margin: 0;
     font-family: "Poppins", sans-serif;
 }
 
-body {
+/* Aplicando ao body específico do cadastro */
+body.body-cadastro {
     display: flex;
     min-height: 100vh;
     background-color: var(--blue-dark);
 }
 
-/* LADO ESQUERDO (logo) */
+/* LADO ESQUERDO (logo) - PADRONIZADO */
 .left-side {
-    width: 40%;
+    width: 50%; /* Era 40% */
     background-color: var(--blue-medium);
     display: flex;
     align-items: center;
@@ -30,29 +31,31 @@ body {
 }
 
 .left-side img {
-    width: 100%;
-    max-width: 450px;
+    width: 50%; /* Era 100% */
+    max-width: 400px; /* Era 450px */
     height: auto;
     display: block;
     filter: none;
 }
 
-/* LADO DIREITO (formulário) */
+/* LADO DIREITO (formulário) - PADRONIZADO */
 .right-side {
-    width: 60%;
+    width: 50%; /* Era 60% */
     background: var(--beige);
     display: flex;
-    align-items: flex-start;
+    align-items: flex-start; /* Mantém no topo, pois o form é longo */
     justify-content: center;
-    padding: 40px;
+    padding: 20px; /* Era 40px */
     box-sizing: border-box;
     overflow-y: auto;
     transition: width 0.3s ease;
 }
 
+/* --- ESTILOS DO FORMULÁRIO (permanecem os mesmos) --- */
+
 .register-box {
     width: 100%;
-    max-width: 760px;
+    max-width: 760px; /* Mantém 760px, pois o form de cadastro é maior */
     background: #ffffff;
     padding: 36px;
     border-radius: 14px;
@@ -76,7 +79,6 @@ h4 {
     padding-bottom: 8px;
 }
 
-/* Estilo dos campos */
 .form-label {
     color: var(--blue-dark);
     font-weight: 500;
@@ -101,7 +103,6 @@ h4 {
     cursor: not-allowed;
 }
 
-/* Estilo dos Radio Buttons (Tipo de Conta) */
 .tipo-conta-container {
     display: flex;
     gap: 15px;
@@ -146,7 +147,7 @@ h4 {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0px;
+    gap: 8px; /* Era 0px, ajustado para 8px */
     font-size: 0.95rem;
 }
 
@@ -155,7 +156,6 @@ h4 {
     opacity: 0.7;
 }
 
-/* Botões */
 .btn-primary {
     background-color: var(--blue-medium);
     border: none;
@@ -170,7 +170,6 @@ h4 {
     background-color: #102f5d;
 }
 
-/* Checkboxes e links */
 .form-check-label,
 .text-center p {
     color: var(--blue-dark);
@@ -188,7 +187,6 @@ h4 {
     text-decoration: underline;
 }
 
-/* Loading (para CEP) */
 .cep-loading {
     display: none;
     font-size: 0.8rem;
@@ -201,25 +199,18 @@ h4 {
     color: #dc3545;
 }
 
-/* Responsividade */
+/* --- RESPONSIVIDADE (PADRONIZADA) --- */
+
+/* Telas de tablet e menores */
 @media (max-width: 992px) {
-    .left-side {
-        width: 40%;
-    }
-
-    .right-side {
-        width: 60%;
-        padding: 40px 30px;
-    }
-
-    .left-side img {
-        max-width: 320px;
-    }
+    /* (Styles para 992px foram removidos pois os de 768px já cobrem) */
 }
 
 @media (max-width: 768px) {
-    body {
+    body.body-cadastro { /* Usando a classe específica */
         flex-direction: column;
+        height: auto;
+        min-height: 100vh;
     }
 
     .left-side,
@@ -228,19 +219,19 @@ h4 {
     }
 
     .left-side {
-        padding: 30px 15px;
-        height: 150px;
+        height: 250px; /* Era 150px */
+        padding: 20px; /* Era 30px 15px */
         flex: none;
     }
 
     .left-side img {
         width: 40%;
-        max-width: 280px;
+        max-width: 200px; /* Era 280px */
     }
 
     .right-side {
-        padding: 20px 18px;
-        align-items: flex-start;
+        padding: 30px 20px; /* Era 20px 18px */
+        align-items: flex-start; /* Mantém alinhado ao topo */
         flex: 1;
     }
     
@@ -250,5 +241,18 @@ h4 {
 
     .tipo-conta-container {
         gap: 10px;
+    }
+}
+
+/* Adicionado para telas pequenas (celular) */
+@media (max-width: 480px) {
+    .left-side {
+        height: 200px;
+    }
+    .left-side img {
+        max-width: 180px;
+    }
+    .tipo-conta-container {
+        flex-direction: column; /* Em celular pequeno, empilha */
     }
 }

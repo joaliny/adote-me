@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.titulo }} - Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        
+        <div class="col-lg-8">
+            
+            {% if post.topico_nome %}
+            <a href="{{ url_for('blog_por_topico', topico_id=post.topico_id) }}" class="btn btn-primary btn-sm mb-3">
+                {{ post.topico_nome }}
+            </a>
+            {% endif %}
+
+            <h1 class="display-5 mb-3">{{ post.titulo }}</h1>
+            <h3 class="fw-light text-muted mb-4">{{ post.subtitulo }}</h3>
+            <p class="text-muted">
+                Por <strong>{{ post.autor_nome }}</strong> | 
+                Postado em: {{ post.data_postagem.strftime('%d de %B de %Y') }}
+                {% if post.data_edicao != post.data_postagem %}
+                    (Editado em: {{ post.data_edicao.strftime('%d/%m/%Y') }})
+                {% endif %}
+            </p>
+            
+            {% if post.imagem_principal_url %}
+            <img src="{{ post.imagem_principal_url }}" class="img-fluid rounded shadow-sm mb-4" 
+                 alt="{{ post.titulo }}" style="width: 100%; max-height: 500px; object-fit: cover;">
+            {% endif %}
+            
+            <div class="post-content" style="font-size: 1.1rem; line-height: 1.7; white-space: pre-wrap;">
+                {{ post.descricao }}
+            </div>
+
+            <hr class="my-5">
+
+            {% if usuario and (usuario.tipo == 'admin' or post.autor_id == usuario.id) %}
+            <div class="bg-light p-3 rounded">
+                <h5>Ações</h5>
+                <p>Você pode gerenciar este post.</p>
+                <form action="{{ url_for('blog_apagar', post_id=post.id) }}" method="POST" 
+                      onsubmit="return confirm('Tem certeza que deseja apagar este post? Esta ação não pode ser desfeita.');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Apagar Post
+                    </button>
+                    </form>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 100px;">
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Pesquisar no Blog</h5>
+                        <form action="{{ url_for('blog_list') }}" method="GET">
+                            <div class="input-group">
+                                <input type="text" name="q" class="form-control" placeholder="Digite sua busca..." value="{{ request.args.get('q', '') }}">
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tópicos</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{{ url_for('blog_list') }}" class="text-decoration-none text-dark fw-bold">Ver Todos</a>
+                            </li>
+                            {% for topico in topicos_sidebar %}
+                            <li class="list-group-item">
+                                <a href="{{ url_for('blog_por_topico', topico_id=topico[0]) }}" class="text-decoration-none text-secondary">{{ topico[1] }}</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Posts Recentes</h5>
+                        <ul class="list-group list-group-flush">
+                            {% for post in posts_recentes %}
+                            <li class="list-group-item">
+                                <a href="{{ url_for('blog_detalhe', post_id=post[0]) }}" class="text-decoration-none text-secondary">
+                                    {{ post[1] }}
+                                    <br>
+                                    <small class="text-muted">{{ post[2].strftime('%d/%m/%Y') }}</small>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+body.body-login {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    background-color: #0b2342; /* azul da logo */
+    font-family: 'Poppins', sans-serif;
+}
+
+.left-side {
+    background-color: #00487B;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.left-side img {
+    width: 50%; /* aumentado */
+    height: auto;
+    max-width: 400px; /* Limite */
+    transition: all 0.3s ease;
+}
+
+.right-side {
+    background-color: #fff7ef; /* bege claro */
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+/*
+  Usamos '.login-box' para escopar os estilos
+  e garantir que não afetem outros formulários.
+*/
+.login-box {
+    width: 80%;
+    max-width: 380px;
+}
+
+.login-box h2 {
+    text-align: center;
+    font-weight: 700;
+    color: #00487B;
+    margin-bottom: 30px;
+}
+
+.login-box .form-label {
+    font-weight: 500;
+    color: #0b2342;
+}
+
+.login-box .input-group-text {
+    background-color: transparent;
+    border-right: none;
+    color: #0b2342;
+}
+
+.login-box .form-control {
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    box-shadow: none;
+}
+
+.login-box .input-group {
+    border: 1px solid #0b2342;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.login-box .btn-primary {
+    background-color: #00487B;
+    border: none;
+    border-radius: 25px;
+    padding: 10px;
+    font-weight: 600;
+}
+
+.login-box .btn-primary:hover {
+    background-color: #102f5d;
+}
+
+.login-box .btn-secondary {
+    background-color: #00487B;
+    border: none;
+    border-radius: 25px;
+    padding: 10px;
+    font-weight: 600;
+}
+
+.login-box .btn-secondary:hover {
+    background-color: #102f5d;
+}
+
+.extra-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+}
+
+.extra-options label,
+.extra-options a {
+    color: #0b2342;
+}
+
+.extra-options a {
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.extra-options a:hover {
+    text-decoration: underline;
+}
+
+.d-grid button,
+.d-grid a {
+    font-size: 1rem;
+}
+
+/*
+  Estilos do Modal 'Esqueci Senha'
+  Escopados com o ID do modal.
+*/
+#modalEsqueciSenha .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#modalEsqueciSenha .modal-body {
+    padding: 2rem;
+}
+
+/* Botão 'Voltar' do modal */
+#modalEsqueciSenha .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    border-radius: 25px;
+    font-weight: 300;
+    transition: all 0.3s ease;
+}
+
+#modalEsqueciSenha .btn-outline-secondary:hover {
+    background-color: #6c757d;
+    color: white;
+}
+
+/* Botão 'Enviar Link' do modal */
+#modalEsqueciSenha .btn-primary {
+    background-color: #00487B;
+    border: none;
+    border-radius: 25px;
+    padding: 10px;
+    font-weight: 600;
+}
+#modalEsqueciSenha .btn-primary:hover {
+    background-color: #102f5d;
+}
+
+/* Inputs do Modal */
+#modalEsqueciSenha .input-group-text {
+    background-color: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-right: none;
+}
+
+#modalEsqueciSenha .form-control {
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+}
+
+#modalEsqueciSenha .form-control:focus {
+    box-shadow: none;
+    border-color: #00487B;
+}
+
+#modalEsqueciSenha .input-group:focus-within .input-group-text {
+    border-color: #00487B;
+}
+
+#modalEsqueciSenha .border-top {
+    border-color: #e9ecef !important;
+}
+
+#modalEsqueciSenha .alert-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+    border-radius: 10px;
+}
+
+/* Animações do Modal */
+.modal.fade .modal-dialog {
+    transform: translateY(-50px);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0);
+}
+
+/* Spinner do Botão */
+.spinner-pulse {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin-pulse 1s ease-in-out infinite;
+}
+
+@keyframes spin-pulse {
+    0% { transform: rotate(0deg); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+    50% { transform: rotate(180deg); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+    100% { transform: rotate(360deg); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+/* --- RESPONSIVIDADE --- */
+
+/* Telas de tablet e menores */
+@media (max-width: 768px) {
+    body.body-login {
+        flex-direction: column;
+        height: auto; /* Altura automática */
+        min-height: 100vh;
+    }
+
+    .left-side,
+    .right-side {
+        width: 100%;
+    }
+
+    .left-side {
+        height: 250px; /* Altura fixa para a logo */
+        padding: 20px;
+        box-sizing: border-box;
+        flex: none; /* Não encolher/esticar */
+    }
+
+    .left-side img {
+        width: 40%;
+        max-width: 200px;
+    }
+
+    .right-side {
+        flex: 1; /* Ocupa o resto do espaço */
+        padding: 30px 20px; /* Mais padding vertical */
+    }
+
+    .login-box {
+        width: 100%;
+        max-width: 400px; /* Pode ser um pouco maior no mobile */
+    }
+}
+
+/* Telas de celular */
+@media (max-width: 480px) {
+    .left-side {
+        height: 200px;
+    }
+     .left-side img {
+        max-width: 180px;
+    }
+    .extra-options {
+        flex-direction: column; /* Empilha as opções */
+        gap: 10px;
+        align-items: flex-start;
+    }
+}

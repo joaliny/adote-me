@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo Post - Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">Criar Novo Post</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" enctype="multipart/form-data">
+                
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Título *</label>
+                    <input type="text" class="form-control" id="titulo" name="titulo" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="subtitulo" class="form-label">Subtítulo (Opcional)</label>
+                    <input type="text" class="form-control" id="subtitulo" name="subtitulo">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="topico_id" class="form-label">Tópico *</label>
+                    <select class="form-select" id="topico_id" name="topico_id" required>
+                        <option value="" selected disabled>-- Selecione um tópico --</option>
+                        {% for topico in topicos %}
+                        <option value="{{ topico[0] }}">{{ topico[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="imagem" class="form-label">Imagem Principal (Opcional)</label>
+                    <input type="file" class="form-control" id="imagem" name="imagem" accept="image/*">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">Conteúdo do Post *</label>
+                    <textarea class="form-control" id="descricao" name="descricao" rows="15" required></textarea>
+                    <div class="form-text">
+                        Escreva o conteúdo principal do seu post aqui.
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg"></i> Publicar Post
+                </button>
+                <a href="{{ url_for('blog_list') }}" class="btn btn-secondary btn-lg">
+                    Cancelar
+                </a>
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
