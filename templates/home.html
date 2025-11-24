@@ -1,11 +1,11 @@
 
-     {% extends 'base.html' %}
-     {% block title %}Página Inicial - Adote-me{% endblock %}
-     {% block content %}
+{% extends 'base.html' %}
+{% block title %}Página Inicial - Adote-aqui{% endblock %}
+{% block content %}
 
     <!-- Hero Section com Carrossel -->
     <section class="hero">
-        <div id="carouselHero" class="carousel slide carousel-hero" data-bs-ride="carousel">
+        <div id="carouselHero" class="carousel slide carousel-fade carousel-hero" data-bs-ride="carousel">
             <div class="carousel-indicators">
                 <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                 <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -27,9 +27,9 @@
         </div>
         
         <div class="hero-content">
-            <h1>Olá, bem vindo(a)!</h1>
-            <p>Encontre seu novo melhor amigo e mude uma vida para sempre. Adote um pet e ganhe amor incondicional.</p>
-            <a href="/adotar" class="btn-hero">Ver Pets para Adoção</a>
+            <h1 data-aos="fade-up">Olá, bem vindo(a)!</h1>
+            <p data-aos="fade-up" data-aos-delay="100">Encontre seu novo melhor amigo e mude uma vida para sempre. Adote um pet e ganhe amor incondicional.</p>
+            <a href="/adotar" class="btn-hero" data-aos="fade-up" data-aos-delay="200">Ver Pets para Adoção</a>
         </div>
     </section>
 
@@ -38,67 +38,65 @@
         <div class="grade-botoes">
 
             {% if usuario and usuario.tipo != 'adotante' %}
-            <a href="/divulgar-perdido" class="botao azul-escuro">🐾 DIVULGAR PET PERDIDO</a>
+            <a href="/divulgar-perdido" class="botao azul-escuro" data-aos="fade-up" data-aos-delay="100">🐾 DIVULGAR PET PERDIDO</a>
             
             {% else %}
-            <a href="/pets-perdidos" class="botao azul-escuro">VER PETS PERDIDOS</a>
+            <a href="/pets-perdidos" class="botao azul-escuro" data-aos="fade-up" data-aos-delay="100">VER PETS PERDIDOS</a>
             {% endif %}
 
-            <button class="botao laranja" onclick="abrirModalDicas()">GERAR DICAS DE CUIDADO COM IA</button>
-            <!-- <a href="/encontrar" class="botao marrom">ENCONTRAR PET PERFEITO COM IA</a> -->
+            <button class="botao laranja" onclick="abrirModalDicas()" data-aos="fade-up" data-aos-delay="200">GERAR DICAS DE CUIDADO COM IA</button>
+            <!-- <a href="/encontrar" class="botao laranja">ENCONTRAR PET PERFEITO COM IA</a> -->
         </div>
     </section>
 
     <!-- Features Section -->
     <section class="features">
         <div class="section-title">
-            <h2>Como Funciona</h2>
-            <p>Encontrar um novo amigo nunca foi tão fácil e seguro</p>
+            <h2 data-aos="fade-up">Como Funciona</h2>
+            <p data-aos="fade-up" data-aos-delay="100">Encontrar um novo amigo nunca foi tão fácil e seguro</p>
         </div>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">🔍</div>
-                <h3>Encontre</h3>
-                <p>Busque por pets disponíveis para adoção na sua região com nossos filtros inteligentes.</p>
+                <div class="feature-icon"><i class="bi bi-search"></i></div>
+                <h3 data-aos="fade-up">Encontre</h3>
+                <p data-aos="fade-up" data-aos-delay="100">Busque por pets disponíveis para adoção na sua região com nossos filtros inteligentes.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">💌</div>
-                <h3>Conheça</h3>
-                <p>Entre em contato com o responsável pelo pet e marque um encontro para conhecê-lo.</p>
+                <div class="feature-icon"><i class="bi bi-chat-dots"></i></div>
+                <h3 data-aos="fade-up" data-aos-delay="200">Conheça</h3>
+                <p data-aos="fade-up" data-aos-delay="200">Entre em contato com o responsável pelo pet e marque um encontro para conhecê-lo.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🏠</div>
-                <h3>Adote</h3>
-                <p>Complete o processo de adoção responsável e leve seu novo amigo para casa.</p>
+                <div class="feature-icon"><i class="bi bi-house"></i></div>
+                <h3 data-aos="fade-up" data-aos-delay="300">Adote</h3>
+                <p data-aos="fade-up" data-aos-delay="300">Complete o processo de adoção responsável e leve seu novo amigo para casa.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🤝</div>
-                <h3>Acompanhe</h3>
-                <p>Receba suporte pós-adoção e compartilhe a felicidade do seu novo companheiro.</p>
+                <div class="feature-icon"><i class="bi bi-heart-pulse"></i></div>
+                <h3 data-aos="fade-up" data-aos-delay="400">Acompanhe</h3>
+                <p data-aos="fade-up" data-aos-delay="400">Receba suporte pós-adoção e compartilhe a felicidade do seu novo companheiro.</p>
             </div>
         </div>
     </section>
 
-          
-
     <!-- Pets Section -->
     <section class="pets">
         <div class="section-title">
-            <h2>Pets Disponíveis</h2>
-            <p>Conheça alguns dos nossos amigos que estão esperando por um lar</p>
+            <h2 data-aos="fade-up">Pets Disponíveis</h2>
+            <p data-aos="fade-up" data-aos-delay="100">Conheça alguns dos nossos amigos que estão esperando por um lar</p>
             {% if pets and pets|length >= 6 %}
             <div style="margin-top: 15px;">
-                <a href="/adotar" class="btn-hero" style="font-size: 0.9rem; padding: 8px 20px;">Ver Todos os Pets</a>
+                <a href="/adotar" class="btn-hero" data-aos="fade-up" style="font-size: 0.9rem; padding: 8px 20px;">Ver Todos os Pets</a>
             </div>
             {% endif %}
         </div>
         <div class="pets-grid">
             {% if pets %}
             {% for pet in pets %}
-            <div class="pet-card">
+            <div class="pet-card" data-aos="fade-down">
                 <div class="pet-image">
                     {% if pet.imagem_url %}
-                    <img src="{{ pet.imagem_url }}" alt="Foto do {{ pet.nome }}">
+                    <img src="{{ pet.imagem_url }}" data-aos="fade-down" data-aos-delay="100" alt="Foto do {{ pet.nome }}">
                     {% else %}
                     <div>
                         <span>Sem imagem</span>
@@ -115,43 +113,43 @@
                     </button>
                 </div>
                 <div class="pet-info">
-                    <h3>{{ pet.nome }}</h3>
+                    <h3 data-aos="fade-left" data-aos-delay="100">{{ pet.nome }}</h3>
                     <div class="pet-meta">
-                        <span class="pet-tag">{{ pet.especie }}</span>
-                        <span class="pet-tag">{{ pet.idade }} ano{% if pet.idade > 1 %}s{% endif %}</span>
+                        <span class="pet-tag" data-aos="fade-right" data-aos-delay="100">{{ pet.especie }}</span>
+                        <span class="pet-tag" data-aos="fade-left" data-aos-delay="200">{{ pet.idade }} ano{% if pet.idade > 1 %}s{% endif %}</span>
                     </div>
-                    <p>{{ pet.descricao[:100] }}{% if pet.descricao|length > 100 %}...{% endif %}</p>
-                    <div class="pet-actions">
+                    <p data-aos="fade-up" data-aos-delay="300">{{ pet.descricao[:100] }}{% if pet.descricao|length > 100 %}...{% endif %}</p>
+                    <div class="pet-actions" data-aos="fade-up" data-aos-delay="400">
                         <a href="/pet/{{ pet.id }}" class="btn-pet">Conhecer</a>
                     </div>
                 </div>
             </div>
             {% endfor %}
             {% else %}
-            <div class="no-pets">
-                <h3>Nenhum pet disponível no momento</h3>
-                <p>Volte em breve para conhecer nossos amigos!</p>
-                <a href="/cadastrar" class="btn-hero" style="margin-top: 15px;">Cadastrar um Pet</a>
+            <div class="no-pets" data-aos="fade-down">
+                <h3 data-aos="fade-down">Nenhum pet disponível no momento</h3>
+                <p data-aos="fade-down" data-aos-delay="100">Volte em breve para conhecer nossos amigos!</p>
+                <a href="/cadastrar" class="btn-hero" data-aos="fade-up" data-aos-delay="200" style="margin-top: 15px;">Cadastrar um Pet</a>
             </div>
             {% endif %}
         </div>
     </section>
 
 
-    <!-- Carrossel Pets Perdidos - Versão Clean -->
+    <!-- Carrossel Pets Perdidos -->
     {% if pets_perdidos_carrossel %}
     <section class="pets-perdidos-carrossel" style="padding: 50px 0; background: #f8f9fa;">
         <div class="container">
             <div class="text-center mb-5">
             <div class="btn btn-divulgar"
                 style="color: #2c3e50; font-weight: 650; font-size: 2.2rem; text-decoration: none; display: inline-block; cursor: default;">
-                <i class="bi bi-megaphone me-2"></i> Pets Perdidos
+                <i class="bi bi-megaphone me-2" data-aos="fade-down"></i> Pets Perdidos
             </div>
-                <p style="color: #6c757d;">Ajude esses amigos a voltarem para casa</p>
+                <p style="color: #6c757d;" data-aos="fade-down" data-aos-delay="100">Ajude esses amigos a voltarem para casa</p>
                 {% if pets_perdidos_carrossel|length >= 4 %}
                 <div class="mt-4">
                     <a href="/pets-perdidos" class="btn btn-divulgar-custom">
-                        <i class="bi bi-megaphone me-2"></i> Ver Todos
+                        <i class="bi bi-megaphone me-2" data-aos="fade-up" data-aos-delay="200"></i> Ver Todos
                     </a>
                 </div>
                 {% endif %}
@@ -162,7 +160,7 @@
                     <div class="carrossel-track" id="carrosselPerdidos">
                         {% for pet in pets_perdidos_carrossel %}
                         <div class="carrossel-item">
-                            <div class="pet-card-mini">
+                            <div class="pet-card-mini" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
                                 <div class="pet-image-mini">
                                     {% if pet.foto_path %}
                                     <img src="{{ url_for('static', filename='imagens/' + pet.foto_path) }}"

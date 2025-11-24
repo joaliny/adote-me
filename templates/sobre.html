@@ -1,164 +1,121 @@
 {% extends "base.html" %}
 
-{% block title %}Sobre Nós - Adote-me{% endblock %}
+{% block title %}Sobre Nós - Adote-aqui{% endblock %}
 
 {% block content %}
-<!-- Hero Minimalista -->
+
 <section class="hero-minimal">
     <div class="container">
         <div class="hero-content">
-            <h1 class="hero-title">Sobre o Adote-me</h1>
-            <p class="hero-subtitle">Transformando vidas, uma adoção de cada vez</p>
-            <div class="hero-illustration">
-                <div class="paw-print">🐾</div>
-            </div>
+            <h1 class="hero-title">Sobre Nós</h1>
+            <p class="hero-subtitle">Bem-vindo ao Adote-aqui!🐾</p>
         </div>
     </div>
 </section>
 
-<!-- Nossa História -->
 <section class="story-section">
     <div class="container">
         <div class="section-header">
-            <span class="section-badge">Nossa História</span>
-            <h2>Do sonho à realidade</h2>
+            <span class="section-badge">O Projeto</span>
+            <h2>Unindo tecnologia e amor animal</h2>
         </div>
         <div class="story-content">
-            <div class="story-text">
+            <div class="story-text" style="grid-column: span 2; max-width: 100%;">
                 <p>
-                    Em 2024, um grupo de amantes de animais percebeu que muitas vidas
-                    poderiam ser salvas com uma plataforma que conectasse protetores
-                    a pessoas dispostas a adotar com responsabilidade.
+                    Este projeto é o nosso <strong>Trabalho de Conclusão de Curso (TCC)</strong> do 8º período 
+                    de <strong>Sistemas de Informação na Fametro de Manaus</strong>.
                 </p>
                 <p>
-                    Nasceu então o <strong>Adote-me</strong>, uma iniciativa que já
-                    transformou centenas de histórias e continua escrevendo novos
-                    capítulos de amor todos os dias.
+                    Nossa equipe é apaixonada por tecnologia e pela causa animal, e nosso objetivo é unir 
+                    esses dois mundos para fazer a diferença. Nossa missão é desenvolver uma plataforma 
+                    intuitiva e acolhedora que facilite a adoção responsável de cães e gatos.
+                </p>
+                <p>
+                    Acreditamos que a tecnologia pode ser uma poderosa ferramenta para ajudar a encontrar 
+                    um lar seguro e amoroso para os animais. Com este projeto, esperamos contribuir para 
+                    um futuro onde cada pet tenha uma família e cada família possa encontrar seu novo melhor amigo.
                 </p>
             </div>
-            <div class="story-stats">
-                <div class="stat-circle">
-                    <div class="circle-content">
-                        <span class="stat-number">500+</span>
-                        <span class="stat-label">Pets Adotados</span>
-                    </div>
-                </div>
             </div>
-        </div>
     </div>
 </section>
 
-<!-- Valores -->
-<section class="values-clean">
-    <div class="container">
-        <div class="section-header">
-            <span class="section-badge">Nossos Pilares</span>
-            <h2>O que nos guia</h2>
-        </div>
-        <div class="values-grid">
-            <div class="value-item">
-                <div class="value-icon">💙</div>
-                <h3>Compromisso</h3>
-                <p>Cada animal merece um lar digno e cheio de amor.</p>
-            </div>
-            <div class="value-item">
-                <div class="value-icon">🔍</div>
-                <h3>Transparência</h3>
-                <p>Processo claro e acompanhamento responsável.</p>
-            </div>
-            <div class="value-item">
-                <div class="value-icon">🤝</div>
-                <h3>Parceria</h3>
-                <p>Trabalhamos juntos com protetores e adotantes.</p>
-            </div>
-            <div class="value-item">
-                <div class="value-icon">🌱</div>
-                <h3>Sustentabilidade</h3>
-                <p>Bem-estar animal em primeiro lugar, sempre.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Processo -->
-<section class="process-section">
-    <div class="container">
-        <div class="section-header">
-            <span class="section-badge">Como Funciona</span>
-            <h2>Jornada da Adoção</h2>
-        </div>
-        <div class="process-steps">
-            <div class="step">
-                <div class="step-number">01</div>
-                <div class="step-content">
-                    <h3>Encontro</h3>
-                    <p>Encontre o pet ideal através da nossa plataforma intuitiva.</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">02</div>
-                <div class="step-content">
-                    <h3>Conexão</h3>
-                    <p>Converse com o protetor e conheça a história do animal.</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">03</div>
-                <div class="step-content">
-                    <h3>Visita</h3>
-                    <p>Agende um encontro para criar vínculo com o pet.</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">04</div>
-                <div class="step-content">
-                    <h3>Lar</h3>
-                    <p>Finalize a adoção e comece uma linda jornada juntos.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Equipe -->
 <section class="team-clean">
     <div class="container">
         <div class="section-header">
-            <span class="section-badge">Equipe</span>
+            <span class="section-badge">Desenvolvedores</span>
             <h2>Quem faz acontecer</h2>
+            <p class="text-muted mt-2">Alunos de Sistemas de Informação - Fametro</p>
         </div>
         <div class="team-grid">
             <div class="team-member">
-                <div class="member-avatar">J</div>
-                <h3>João Silva</h3>
-                <p class="member-role">Fundador</p>
-                <p class="member-bio">Acredita que tecnologia pode salvar vidas.</p>
-            </div>
-            <div class="team-member">
-                <div class="member-avatar">M</div>
-                <h3>Maria Santos</h3>
-                <p class="member-role">Veterinária</p>
-                <p class="member-bio">Cuida da saúde de cada patinha.</p>
-            </div>
-            <div class="team-member">
                 <div class="member-avatar">A</div>
-                <h3>Ana Costa</h3>
-                <p class="member-role">Comunidade</p>
-                <p class="member-bio">Conecta pessoas e protetores.</p>
+                <h3>Aline Marreira</h3>
+                <p class="member-role">Desenvolvedora</p>
+                <p class="member-bio">Entusiasta de tecnologia e amante dos animais.</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar">H</div>
+                <h3>Henrique Manoel</h3>
+                <p class="member-role">Desenvolvedor</p>
+                <p class="member-bio">Apaixonado por design e tecnologia.</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar">J</div>
+                <h3>Joaliny Furtado</h3>
+                <p class="member-role">Desenvolvedora</p>
+                <p class="member-bio">Focada em soluções que transformam vidas.</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar">R</div>
+                <h3>Rodrigo Toga</h3>
+                <p class="member-role">Desenvolvedor</p>
+                <p class="member-bio">Entusiasta de inovação e boas práticas.</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar">W</div>
+                <h3>Weslanny Oliveira</h3>
+                <p class="member-role">Desenvolvedora</p>
+                <p class="member-bio">Comprometida com a qualidade e usabilidade.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- CTA Final -->
+<section class="values-clean">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Nossos Objetivos</span>
+            <h2>O que buscamos</h2>
+        </div>
+        <div class="values-grid">
+            <div class="value-item">
+                <div class="value-icon">🏠</div>
+                <h3>Lares Seguros</h3>
+                <p>Facilitar a busca por lares amorosos e responsáveis.</p>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">💻</div>
+                <h3>Tecnologia Social</h3>
+                <p>Usar a TI como ferramenta de transformação social.</p>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">💙</div>
+                <h3>Conscientização</h3>
+                <p>Promover a importância da adoção responsável.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="cta-clean">
     <div class="container">
         <div class="cta-content">
-            <h2>Pronto para fazer parte?</h2>
-            <p>Junte-se a nós nessa missão de amor</p>
+            <h2>Faça parte dessa história</h2>
+            <p>Ajude nosso projeto acadêmico a se tornar um sucesso real</p>
             <div class="cta-actions">
-                <a href="/adotar" class="btn btn-primary">Encontrar um Pet</a>
-                <a href="/cadastro" class="btn btn-outline">Ser Protetor</a>
+                <a href="/adotar" class="btn btn-primary">Ver Pets</a>
+                <a href="/cadastro" class="btn btn-outline">Cadastre-se</a>
             </div>
         </div>
     </div>
@@ -167,9 +124,9 @@
 <style>
     /* Reset e Variáveis */
     :root {
-        --primary: #2563eb;
+        --primary: #0b5cb9;
         --primary-light: #3b82f6;
-        --secondary: #64748b;
+        --secondary: #1b2a3a;
         --accent: #f1f5f9;
         --text: #334155;
         --text-light: #64748b;
@@ -214,15 +171,8 @@
     }
 
     @keyframes gentle-bounce {
-
-        0%,
-        100% {
-            transform: translateY(0) scale(1);
-        }
-
-        50% {
-            transform: translateY(-10px) scale(1.05);
-        }
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-10px) scale(1.05); }
     }
 
     /* Seções Gerais */
@@ -267,72 +217,35 @@
     }
 
     .story-content {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 60px;
-        align-items: center;
-        max-width: 1000px;
+        display: flex; /* Mudado para flex para centralizar melhor o texto único */
+        justify-content: center;
+        max-width: 900px;
         margin: 0 auto;
+        text-align: center; /* Centraliza o texto */
     }
 
     .story-text p {
         font-size: 1.125rem;
-        line-height: 1.7;
+        line-height: 1.8;
         color: var(--text-light);
         margin-bottom: 1.5rem;
     }
 
     .story-text strong {
-        color: var(--text);
+        color: var(--primary); /* Destaque em azul */
         font-weight: 600;
-    }
-
-    .stat-circle {
-        width: 200px;
-        height: 200px;
-        border-radius: 50%;
-        background: conic-gradient(var(--primary) 70%, var(--accent) 0%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        margin: 0 auto;
-    }
-
-    .circle-content {
-        background: var(--white);
-        width: 160px;
-        height: 160px;
-        border-radius: 50%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 30px rgba(37, 99, 235, 0.1);
-    }
-
-    .stat-number {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--primary);
-    }
-
-    .stat-label {
-        font-size: 0.875rem;
-        color: var(--text-light);
-        text-align: center;
     }
 
     /* Valores Clean */
     .values-clean {
-        background: var(--accent);
+        background: var(--white);
     }
 
     .values-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 40px;
-        max-width: 1500px;
+        max-width: 1000px;
         margin: 0 auto;
     }
 
@@ -342,6 +255,7 @@
         background: var(--white);
         border-radius: 16px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--accent);
         transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
@@ -368,50 +282,6 @@
         margin: 0;
     }
 
-    /* Processo */
-    .process-section {
-        background: var(--white);
-    }
-
-    .process-steps {
-        max-width: 800px;
-        margin: 0 auto;
-    }
-
-    .step {
-        display: flex;
-        align-items: flex-start;
-        margin-bottom: 50px;
-        padding: 30px;
-        border-radius: 16px;
-        transition: background 0.3s ease;
-    }
-
-    .step:hover {
-        background: var(--accent);
-    }
-
-    .step-number {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--primary);
-        margin-right: 30px;
-        min-width: 60px;
-    }
-
-    .step-content h3 {
-        font-size: 1.5rem;
-        color: var(--text);
-        margin-bottom: 0.5rem;
-        font-weight: 600;
-    }
-
-    .step-content p {
-        color: var(--text-light);
-        line-height: 1.6;
-        margin: 0;
-    }
-
     /* Equipe Clean */
     .team-clean {
         background: var(--accent);
@@ -419,15 +289,16 @@
 
     .team-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 40px;
-        max-width: 1300px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+        gap: 30px;
+        max-width: 1200px;
         margin: 0 auto;
+        justify-content: center; 
     }
 
     .team-member {
         text-align: center;
-        padding: 40px 30px;
+        padding: 40px 20px;
         background: var(--white);
         border-radius: 16px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -453,10 +324,10 @@
     }
 
     .team-member h3 {
-        font-size: 1.25rem;
+        font-size: 1.1rem;
         color: var(--text);
         margin-bottom: 0.5rem;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .member-role {
@@ -472,7 +343,7 @@
         color: var(--text-light);
         line-height: 1.6;
         margin: 0;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
 
     /* CTA Clean */
@@ -538,21 +409,8 @@
             font-size: 2.25rem;
         }
 
-        .story-content {
-            grid-template-columns: 1fr;
-            gap: 40px;
-            text-align: center;
-        }
-
-        .step {
-            flex-direction: column;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .step-number {
-            margin-right: 0;
-            margin-bottom: 1rem;
+        .team-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         }
 
         .cta-actions {
@@ -566,20 +424,6 @@
 
         section {
             padding: 60px 0;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .hero-title {
-            font-size: 2rem;
-        }
-
-        .section-header h2 {
-            font-size: 2rem;
-        }
-
-        .values-grid {
-            grid-template-columns: 1fr;
         }
     }
 </style>

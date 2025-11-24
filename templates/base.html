@@ -4,17 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Adote-me 🐾{% endblock %}</title>
+  <title>{% block title %}Adote-aqui 🐾{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='imagens/pata-de-cachorro.png') }}" sizes="32x32"/>
 
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
-
+  
   <!-- Estilo específico da home (opcional) -->
   {% if pagina == 'home' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
@@ -27,6 +29,9 @@
   {% endif %}
   {% if pagina == 'detalhes_pet' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/detalhes_pet.css') }}">
+  {% endif %}
+  {% if pagina == 'blog' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/blog.css') }}">
   {% endif %}
   {% block head %}{% endblock %}
 </head>
@@ -94,14 +99,14 @@
                 <i class="bi bi-person"></i> Minha Conta
               </a></li>
             <li><a class="dropdown-item" href="/meus-favoritos">
-                <i class="bi bi-heart"></i> Meus Favoritos
+                <i class="bi bi-heart"></i> Meus Favoritos  
               </a></li>
             <li><a class="dropdown-item" href="/minhas-adocoes">
-                <i class="bi bi-house-check"></i> Minhas Adoções
+                <i class="bi bi-house-check" data-aos="fade-left" data-aos-delay="300"></i> Minhas Adoções
               </a></li>
             {% if usuario.tipo == 'protetor' %}
             <li><a class="dropdown-item" href="/blog/novo">
-                <i class="bi bi-pencil-square"></i> Novo Post Blog
+                <i class="bi bi-pencil-square" data-aos="fade-left" data-aos-delay="400"></i> Novo Post Blog
               </a></li>
             {% endif %}
             {% endif %}
@@ -158,7 +163,7 @@
     </div>
 
     <div class="copyright">
-      <p>&copy; 2025 Adote-me. Todos os direitos reservados.</p>
+      <p>&copy; 2025 Adote-aqui. Todos os direitos reservados.</p>
     </div>
   </footer>
 
@@ -246,8 +251,17 @@
     });
   </script>
 
-  <!-- Bootstrap JS -->
+  <!-- Bootstrap Layout e Animacoess JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  
+  <script>
+    AOS.init({
+      duration: 800,   // Duração da animação em milissegundos
+      once: true,      // A animação acontece apenas uma vez (não repete ao rolar pra cima)
+      offset: 100      // Começa a animar 100px antes do elemento aparecer
+    });
+  </script>
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -272,7 +286,5 @@
       }
     });
   </script>
-
 </body>
-
 </html>

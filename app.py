@@ -30,7 +30,7 @@ app.config['MYSQL_HOST'] = os.getenv('MYSQL_HOST', '127.0.0.1')
 app.config['MYSQL_PORT'] = int(os.getenv('MYSQL_PORT', 3306))
 app.config['MYSQL_USER'] = os.getenv('MYSQL_USER', 'root')
 app.config['MYSQL_PASSWORD'] = os.getenv('MYSQL_PASSWORD', '')
-app.config['MYSQL_DB'] = os.getenv('MYSQL_DB', 'adote-me')
+app.config['MYSQL_DB'] = os.getenv('MYSQL_DB', 'adote-aqui')
 app.config['MYSQL_CHARSET'] = 'utf8mb4'
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") # Use a variável do .env
@@ -102,7 +102,7 @@ def allowed_file(filename):
 def verificar_colunas_recuperacao():
     """Verifica e cria as colunas necessárias para recuperação de senha"""
     try:
-        with app.app_context():  # ⭐⭐ CORREÇÃO AQUI ⭐⭐
+        with app.app_context(): 
             conn, cur, fb = db_cursor()
             
             # Tentar adicionar as colunas (ignora erro se já existirem)
@@ -110,13 +110,14 @@ def verificar_colunas_recuperacao():
                 cur.execute("ALTER TABLE usuarios ADD COLUMN reset_token VARCHAR(100) NULL")
                 print("✅ Coluna reset_token criada")
             except Exception:
-                print("ℹ️ Coluna reset_token já existe")
-            
+                #print(" Coluna reset_token já existe")
+                pass
             try:
                 cur.execute("ALTER TABLE usuarios ADD COLUMN reset_token_expira DATETIME NULL")
                 print("✅ Coluna reset_token_expira criada")
             except Exception:
-                print("ℹ️ Coluna reset_token_expira já existe")
+                #print("Coluna reset_token_expira já existe")
+                pass
 
             conn.commit()
             cur.close()
@@ -127,7 +128,7 @@ def verificar_colunas_recuperacao():
         print(f"❌ Erro ao verificar/criar colunas: {e}")
         return False
 
-# ⭐⭐ CHAMADA NORMAL (agora funciona porque a função tem contexto) ⭐⭐
+# CHAMADA NORMAL
 verificar_colunas_recuperacao()
 
 
@@ -321,8 +322,7 @@ def cadastrar_usuario():
             elif cnpj:
                 cur.execute("SELECT id FROM usuarios WHERE email = %s OR cnpj = %s", (email, cnpj))
             else:
-                 cur.execute("SELECT id FROM usuarios WHERE email = %s", (email,))
-                 
+                cur.execute("SELECT id FROM usuarios WHERE email = %s", (email,))  
             if cur.fetchone():
                 flash('Email, CPF ou CNPJ já cadastrado.', 'error')
                 cur.close()
@@ -334,13 +334,13 @@ def cadastrar_usuario():
             if "Duplicate entry" in str(db_error) and "for key 'cpf'" in str(db_error):
                 pass
             elif "Duplicate entry" in str(db_error) and "for key 'cnpj'" in str(db_error):
-                 pass
+                pass
             else:
-                 print(f"ERRO AO VERIFICAR DUPLICIDADE: {str(db_error)}")
-                 flash(f'Erro no banco de dados: {str(db_error)}', 'error')
-                 return redirect(url_for('cadastro'))
+                print(f"ERRO AO VERIFICAR DUPLICIDADE: {str(db_error)}")
+                flash(f'Erro no banco de dados: {str(db_error)}', 'error')
+                return redirect(url_for('cadastro'))
 
-        # ⭐ Processar foto de perfil (se enviada)
+        # Processar foto de perfil (se enviada)
         if foto_perfil and foto_perfil.filename != '' and allowed_file(foto_perfil.filename):
             try:
                 # Gerar um nome de arquivo único para evitar conflitos
@@ -350,10 +350,11 @@ def cadastrar_usuario():
                 
                 file_path = os.path.join(app.config['FOTO_PERFIL_FOLDER'], unique_filename)
                 foto_perfil.save(file_path)
-                foto_url_para_db = f"/static/fotos_perfil/{unique_filename}" # Caminho relativo
+
+                foto_url_para_db = f"/static/fotos_perfil/{unique_filename}" # Caminho relativo para o DB
                 print(f"✅ Foto de perfil salva em: {foto_url_para_db}")
             except Exception as e:
-                print(f"⚠️ Erro ao salvar foto de perfil (opcional): {e}")
+                print(f"Erro ao salvar foto de perfil (opcional): {e}")
                 # Continua o cadastro sem foto, pois é opcional
 
         # Criptografar senha
@@ -1042,8 +1043,9 @@ def cadastrar():
 
             # Processar imagem
             nome_arquivo = secure_filename(imagem.filename)
-            imagem_url = f"/static/imagens/{nome_arquivo}"
-            caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], nome_arquivo)
+            imagem_url = f"/static/imagens/pets/{nome_arquivo}"
+            caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], 'pets', nome_arquivo)
+            os.makedirs(os.path.join(app.config['UPLOAD_FOLDER'], 'pets'), exist_ok=True)
             imagem.save(caminho_imagem)
 
             conn, cur, fb = db_cursor()
@@ -1860,13 +1862,13 @@ def gerar_resposta_gemini(pergunta):
                 Você é um assistente direto e objetivo sobre adoção de animais e cuidados com pets.
                 
                 REGRAS IMPORTANTES:
-                - Seja DIRETO e OBJETIVO
+                - Seja OBJETIVO
                 - Responda APENAS o que foi perguntado
-                - Não faça introduções longas
+                - Não faça introduções muito longas
                 - Não liste tópicos não solicitados
                 - Use português do Brasil
                 - Se for cálculo matemático, responda apenas o resultado
-                - Mantenha as respostas curtas e úteis
+                - Sem palavras em negrito, ou com formatação markdawn.
                 
                 Pergunta: {pergunta}
                 
@@ -2144,8 +2146,9 @@ def processar_divulgar_perdido():
             if file and file.filename != '' and allowed_file(file.filename):
                 filename = secure_filename(file.filename)
                 unique_filename = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{filename}"
-                file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
-                file.save(file_path)
+                caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], 'perdidos', unique_filename)
+                os.makedirs(os.path.join(app.config['UPLOAD_FOLDER'], 'perdidos'), exist_ok=True)
+                file.save(caminho_imagem)
                 foto_path = unique_filename
                 print(f"✅ Foto salva: {foto_path}")
             else:
@@ -2182,7 +2185,7 @@ def processar_divulgar_perdido():
 def pets_perdidos():
     """Página para listar todos os pets perdidos"""
     try:
-        conn, cur, fb = db_cursor()
+        conn, cur, fb = db_cursor(dict_cursor=True)
         cur.execute('''
             SELECT 
                 pp.id, pp.usuario_id, pp.nome, pp.especie, pp.raca, pp.cor, pp.porte, 
@@ -2203,18 +2206,17 @@ def pets_perdidos():
         
         usuario = obter_usuario_atual()
         return render_template('pets_perdidos.html', 
-                             pets_perdidos=pets_perdidos, 
-                             usuario=usuario,
-                             pagina='pets_perdidos')
+            pets_perdidos=pets_perdidos, 
+            usuario=usuario,
+            pagina='pets_perdidos')
         
     except Exception as e:
         print(f"❌ Erro ao carregar pets perdidos: {e}")
         flash('Erro ao carregar lista de pets perdidos.', 'error')
         return render_template('pets_perdidos.html', 
-                             pets_perdidos=[], 
-                             usuario=obter_usuario_atual(),
-                             pagina='pets_perdidos')
-                             
+            pets_perdidos=[], 
+            usuario=obter_usuario_atual(),
+            pagina='pets_perdidos')
 
 @app.route('/pet-encontrado/<int:pet_id>')
 def marcar_como_encontrado(pet_id):
@@ -2283,15 +2285,15 @@ def pets_encontrados():
             print(f" - {pet['nome']} (ID: {pet['id']})")
         
         return render_template('pets_encontrados.html', 
-                             pets_encontrados=pets_encontrados,
-                             pagina='pets_encontrados', usuario=usuario)
-                             
+            pets_encontrados=pets_encontrados,
+            pagina='pets_encontrados', usuario=usuario)
+            
     except Exception as e:
         print(f"❌ Erro detalhado: {traceback.format_exc()}")
         flash(f'Erro ao carregar pets encontrados: {str(e)}', 'error')
         return render_template('pets_encontrados.html', 
-                             pets_encontrados=[], 
-                             pagina='pets_encontrados', usuario=usuario)
+            pets_encontrados=[], 
+            pagina='pets_encontrados', usuario=usuario)
 
 # ========== Rotas do Blog ==========
 
@@ -2333,7 +2335,7 @@ def blog_list():
         # Query base
         sql_query = """
             SELECT b.id, b.titulo, b.subtitulo, b.imagem_principal_url, 
-                   b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
+            b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
             FROM blog_posts b
             JOIN usuarios u ON b.autor_id = u.id
             LEFT JOIN topicos t ON b.topico_id = t.id
@@ -2372,18 +2374,18 @@ def blog_list():
             })
             
         return render_template('blog.html', 
-                             posts=posts, 
-                             usuario=usuario, 
-                             pagina='blog',
-                             titulo_pagina=titulo_pagina,
-                             topicos_sidebar=topicos_sidebar,
-                             posts_recentes=posts_recentes)
-                             
+            posts=posts, 
+            usuario=usuario, 
+            pagina='blog',
+            titulo_pagina=titulo_pagina,
+            topicos_sidebar=topicos_sidebar,
+            posts_recentes=posts_recentes)
+
     except Exception as e:
         print(f"❌ Erro ao carregar blog: {e}")
         flash('Erro ao carregar o blog.', 'error')
         return render_template('blog.html', posts=[], usuario=usuario, pagina='blog', 
-                             titulo_pagina="Erro", topicos_sidebar=[], posts_recentes=[])
+            titulo_pagina="Erro", topicos_sidebar=[], posts_recentes=[])
 
 @app.route('/blog/topico/<int:topico_id>')
 def blog_por_topico(topico_id):
@@ -2396,7 +2398,7 @@ def blog_por_topico(topico_id):
         # Buscar posts do tópico
         cur.execute("""
             SELECT b.id, b.titulo, b.subtitulo, b.imagem_principal_url, 
-                   b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
+            b.data_postagem, u.nome as autor_nome, t.nome as topico_nome
             FROM blog_posts b
             JOIN usuarios u ON b.autor_id = u.id
             LEFT JOIN topicos t ON b.topico_id = t.id
@@ -2427,13 +2429,13 @@ def blog_por_topico(topico_id):
             })
             
         return render_template('blog.html', 
-                             posts=posts, 
-                             usuario=usuario, 
-                             pagina='blog',
-                             titulo_pagina=f"Tópico: {topico_nome}",
-                             topicos_sidebar=topicos_sidebar,
-                             posts_recentes=posts_recentes)
-                             
+            posts=posts, 
+            usuario=usuario, 
+            pagina='blog',
+            titulo_pagina=f"Tópico: {topico_nome}",
+            topicos_sidebar=topicos_sidebar,
+            posts_recentes=posts_recentes)
+            
     except Exception as e:
         print(f"❌ Erro ao carregar blog por tópico: {e}")
         flash('Erro ao carregar posts.', 'error')
@@ -2467,12 +2469,11 @@ def blog_detalhe(post_id):
             return redirect(url_for('blog_list'))
             
         return render_template('post_detalhe.html', 
-                             post=post, 
-                             usuario=usuario, 
-                             pagina='blog',
-                             topicos_sidebar=topicos_sidebar,
-                             posts_recentes=posts_recentes)
-                             
+            post=post, 
+            usuario=usuario, 
+            pagina='blog',
+            topicos_sidebar=topicos_sidebar,
+            posts_recentes=posts_recentes)
     except Exception as e:
         print(f"❌ Erro ao carregar post: {e}")
         flash('Erro ao carregar o post.', 'error')
@@ -2511,9 +2512,10 @@ def blog_novo():
                 imagem = request.files['imagem']
                 if imagem and imagem.filename != '' and allowed_file(imagem.filename):
                     nome_arquivo = secure_filename(imagem.filename)
-                    caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], nome_arquivo)
+                    caminho_imagem = os.path.join(app.config['UPLOAD_FOLDER'], 'blog', nome_arquivo)
+                    os.makedirs(os.path.join(app.config['UPLOAD_FOLDER'], 'blog'), exist_ok=True)
                     imagem.save(caminho_imagem)
-                    imagem_url = f"/static/imagens/{nome_arquivo}"
+                    imagem_url = f"/static/imagens/blog/{nome_arquivo}"
             
             cur.execute("""
                 INSERT INTO blog_posts 
@@ -2536,9 +2538,9 @@ def blog_novo():
         if fb: conn.close()
         
         return render_template('criar_post.html', 
-                             usuario=usuario, 
-                             pagina='blog',
-                             topicos=topicos) # Passa os tópicos para o select
+            usuario=usuario, 
+            pagina='blog',
+            topicos=topicos) # Passa os tópicos para o select
 
     except Exception as e:
         conn.rollback()

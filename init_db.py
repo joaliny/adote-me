@@ -8,7 +8,7 @@ load_dotenv()
 
 def create_database():
     try:
-        print("🚀 Inicializando banco de dados Adote-me...")
+        print("🚀 Inicializando banco de dados Adote-Aqui...")
         
         # Conectar ao MySQL (sem especificar o database)
         connection = mysql.connector.connect(
@@ -22,11 +22,11 @@ def create_database():
             cursor = connection.cursor()
             
             # 1. Criar database se não existir
-            cursor.execute("CREATE DATABASE IF NOT EXISTS `adote-me`")
-            print("✅ Database 'adote-me' criado/verificado")
+            cursor.execute("CREATE DATABASE IF NOT EXISTS `adote-aqui`")
+            print("✅ Database 'adote-aqui' criado/verificado")
             
             # 2. Usar o database
-            cursor.execute("USE `adote-me`")
+            cursor.execute("USE `adote-aqui`")
             
             # 3. Criar tabela de usuários
             cursor.execute('''
@@ -114,14 +114,14 @@ def create_database():
 
             # 6. Criar tabela de favoritos
             cursor.execute('''
-               CREATE TABLE IF NOT EXISTS favoritos (
-                   id INT AUTO_INCREMENT PRIMARY KEY,
-                   usuario_id INT NOT NULL,
-                   pet_id INT NOT NULL,
-                   data_favoritado DATETIME DEFAULT CURRENT_TIMESTAMP,
-                   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-                   FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
-                   UNIQUE KEY unique_favorito (usuario_id, pet_id)
+                CREATE TABLE IF NOT EXISTS favoritos (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NOT NULL,
+                pet_id INT NOT NULL,
+                data_favoritado DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
+                UNIQUE KEY unique_favorito (usuario_id, pet_id)
                 )
             ''')
             print("✅ Tabela 'favoritos' criada/verificada")
@@ -223,7 +223,7 @@ def criar_admin_principal(cursor):
             return
         
         # Dados do admin principal
-        admin_email = "admin@adote.me"
+        admin_email = "admin@adoteaqui"
         admin_senha = "123456"
         admin_nome = "Administrador Principal"
         
