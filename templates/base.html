@@ -33,6 +33,21 @@
 <body data-mostrar-modal-login="{{ 'true' if mostrar_modal_login else 'false' }}"
   data-mostrar-modal="{{ 'true' if mostrar_modal else 'false' }}">
 
+
+  <!-- Botão de Acessibilidade Customizado -->
+  <!-- <button type="button" class="btn-acessibilidade-flutuante" onclick="toggleVLibras()"
+    aria-label="Acessibilidade: Ativar tradutor de Libras" title="Tradutor de Libras (VLibras)">
+    <i class="bi bi-translate" aria-hidden="true"></i>
+  </button> -->
+  
+  <!-- VLibras Widget -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+
   <!-- Header e Navegação -->
   <header>
     <div class="container-header">
@@ -229,10 +244,48 @@
           });
       });
     });
+
+
+
+
+     // Inicializar VLibras
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.VLibras !== 'undefined') {
+          new window.VLibras.Widget('https://vlibras.gov.br/app');
+          console.log('VLibras inicializado com sucesso');
+        } else {
+          console.error('VLibras não carregado');
+        }
+      });
+
+      // Função para alternar VLibras
+      function toggleVLibras() {
+        const vwButton = document.querySelector('[vw-access-button]');
+        if (vwButton) {
+          vwButton.click();
+
+          // Feedback visual
+          const btn = event.currentTarget;
+          btn.style.background = '#27ae60';
+          setTimeout(() => {
+            btn.style.background = '#e74c3c';
+          }, 1000);
+        }
+      }
+
+      // Adicionar listener para tecla de acesso (L)
+      document.addEventListener('keydown', function (event) {
+        if (event.altKey && event.key === 'l') {
+          event.preventDefault();
+          toggleVLibras();
+        }
+      });
   </script>
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- VLibras Government -->
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
 
 </body>
 
