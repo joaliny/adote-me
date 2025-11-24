@@ -1,8 +1,8 @@
-# 🐾 Adote-me - Sistema de Adoção de Animais
+# 🐾 Adote-Aqui - Site para Adoção de Pets
 Sistema web completo para conectar animais que precisam de um lar com pessoas dispostas a adotar com responsabilidade.
 
-# 🎯 O Que é o Adote-me? 
-O Adote-me é uma plataforma web que facilita o processo de adoção de animais, conectando:
+# 🎯 O Que é o Adote-Aqui? 
+O Adote-Aqui é uma plataforma web que facilita o processo de adoção de animais, conectando:
 
 * 🏠 Pessoas interessadas em adotar um pet
 * 🏢 Protetores e ONGs que resgatam animais
@@ -12,7 +12,7 @@ O Adote-me é uma plataforma web que facilita o processo de adoção de animais,
 # 🚀 Pré-requisitos Básicos
 
 ✅ Python 3.11+
-✅ Servidor MySQL (via XAMPP, WAMP ou nativo)
+✅ Servidor MySQL (via XAMPP, WAMP ou Laragon)
 ✅ Git 
 
 # 📥 Instalação Rápida (Passo a Passo)
@@ -24,15 +24,9 @@ cd adote-me
 ```
 3. 🏠 Crie um Ambiente Virtual (Protege seu Sistema)
 
-* Windows
 ```bash
 python -m venv venv
 venv\Scripts\activate
-```
-* Linux/Mac
-```bash
-python3 -m venv venv
-source venv/bin/activate
 ```
 
 # 3. 📦 Instale as Dependências
@@ -48,7 +42,7 @@ Crie um arquivo `.env` na raiz do projeto e configure suas credenciais (com suas
     MYSQL_PORT=3306
     MYSQL_USER=root
     MYSQL_PASSWORD=
-    MYSQL_DB=adote_me
+    MYSQL_DB=adote_aqui
 
     # Chave Secreta do Flask
     FLASK_SECRET_KEY=sua-chave-secreta-aqui
@@ -63,6 +57,13 @@ Crie um arquivo `.env` na raiz do projeto e configure suas credenciais (com suas
 
 # 4. ⚙️ Configure o Banco de Dados
 Este comando cria o banco de dados, tabelas e usuários:
+
+```bash
+python init_db.py
+```
+
+# 5. ⚙️ Arquivo BD-dados ficiticios 
+Este cria dados de usuários e pets para fins de demonstração do site.
 
 ```bash
 python init_db.py
@@ -92,23 +93,35 @@ http://localhost:5000/primeiro-admin
 
 
 # 📁 Estrutura do Projeto
+
 ```text
 adote-me/
-├── 🐍 app.py                 # Aplicação principal
-├── 🗄️ init_db.py            # Configura o banco de dados
-├── 📋 requirements.txt       # Lista de dependências
-├── 🔧 .env                  # Configurações (NÃO compartilhe!)
-├── 🌐 templates/            # Páginas HTML
-│   ├── base.html           # Layout principal
-│   ├── home.html           # Página inicial
-│   ├── cadastro_user.html  # Cadastro de usuários
-│   ├── login.html          # Página de login
-│   └── ...                 # Outras páginas
-├── 🎨 static/              # Arquivos de estilo e imagens
-│   ├── css/               # Estilos
-│   └── imagens/           # Imagens do sistema
-└── 📊 __pycache__/        # Arquivos temporários Python
-```
+├── venv/                       # Ambiente virtual Python (Dependências do projeto)
+├── .env                        # Configurações de Banco de Dados, E-mail e APIs (NÃO COMPARTILHE!)
+├── .gitignore                  # Arquivos e pastas a serem ignorados (venv, logs, cache)
+├── app.py                      # Aplicação principal (rotas, lógica, autenticação)
+├── init_db.py                  # Script para inicialização e criação do esquema do banco de dados
+├── requirements.txt            # Lista de dependências Python (Flask, PyMySQL, etc.)
+├── bd-dados ficticios.sql      # Script SQL para popular o banco de dados com dados de demonstração
+├── templates/                  # Páginas HTML (Jinja2)
+│   ├── base.html               # Layout principal (Header, Footer, Navegação)
+│   ├── home.html               # Página inicial e Carrossel Hero
+│   ├── login.html              # Página de Login
+│   ├── cadastro_user.html      # Cadastro de usuários (Adotante/Protetor)
+│   ├── minha-conta.html        # Página de edição de perfil
+│   ├── admin_*.html            # Páginas do Dashboard Administrativo
+│   ├── blog.html               # Listagem de posts do Blog
+│   └── ... (Outras páginas)
+└── static/                     # Arquivos estáticos (CSS, JS, Imagens)
+    ├── css/                    # Estilos CSS (base.css, home.css, blog.css, login.css, etc.)
+    ├── js/                     # Scripts Javascript
+    └── imagens/                # Arquivos de imagem
+        ├── fotos_perfil/       # Avatares de usuários e ONGs
+        ├── pets/               # Fotos de pets disponíveis para adoção
+        ├── perdidos/           # Fotos de pets perdidos divulgados
+        ├── blog/               # Imagens de capa para posts do blog
+        ├── logo-adote-me.png   # Logo principal
+        └── pata-de-cachorro.png# Favicon
 
 # 🛠️ Para Desenvolvedores
 
@@ -127,15 +140,20 @@ git push                        # Envia para GitHub
 
 # 🌐 URLs Principais
 Páginas	URL e	Descrição
-```txt
-🏠 Início	/	Página principal
-📝 Cadastro	/cadastro	Criar conta
-🔐 Login	/login	Fazer login
-🐕 Adotar	/adotar	Ver animais
-➕ Cadastrar Pet	/cadastrar	Adicionar animal
-🐛 Solução de Problemas Comuns
 
-```
+| Ícone | Rota | Descrição | Permissão |
+| :---: | :--- | :--- | :---: |
+| 🏠 | `/` e `/home` | Página principal do site. | Público |
+| 🐕 | `/adotar` | Lista de pets disponíveis para adoção (com filtros). | Público |
+| 🔎 | `/pets-perdidos` | Visualização de todos os pets perdidos na comunidade. | Público |
+| 📝 | `/blog` | Artigos e dicas sobre pets e adoção. | Público |
+| ℹ️ | `/sobre` | Informações sobre o projeto e a equipe (TCC). | Público |
+| --- | --- | --- | --- |
+| 👤 | `/minha-conta` | Visualizar e editar perfil e foto. | Logado |
+| ❤️ | `/meus-favoritos` | Lista de pets favoritados. | Logado |
+| 📢 | `/divulgar-perdido` | Formulário para postar um pet perdido. | Logado |
+| ➕ | `/blog/novo` | Criação de novos posts no blog. | Protetor/Admin |
+| 🛠️ | `/admin` | Painel de administração (Dashboard e Gerenciamento). | Admin |
 
 * Erro: "Can't connect to MySQL"
 ```bash
